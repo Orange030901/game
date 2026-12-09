@@ -83,7 +83,7 @@
 (function(){
 "use strict";
 const $ = id => document.getElementById(id);
-const esc = value => String(value == null ? "" : value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;","'":"&#39;"}[c]));
+const esc = value => String(value == null ? "" : value).replace(/[&<>"\']/g, c => {if(c==="&")return "&amp;";if(c==="<")return "&lt;";if(c===">")return "&gt;";if(c===String.fromCharCode(34))return "&quot;";return "&#39;";});
 const fmt = n => Math.round(Number(n)||0).toLocaleString("vi-VN");
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const numericId=id=>String(id).padStart(3,"0");
