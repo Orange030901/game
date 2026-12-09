@@ -194,10 +194,8 @@ function drawWorld(){
  .on("mouseleave",()=>{$("map-country-sub").textContent=selectedCountry()?"Quốc gia được chọn · "+(selectedCountry().iso||""):"Chọn quốc gia hoặc tỉnh";});
  if(worldTopology&&worldTopology.objects&&worldTopology.objects.countries){
   const borders=topojson.mesh(worldTopology,worldTopology.objects.countries,(a,b)=>a!==b);
-  const coasts=topojson.mesh(worldTopology,worldTopology.objects.countries,(a,b)=>a===b);
   d3.select("#borders-layer").selectAll("*").remove();
   d3.select("#borders-layer").append("path").datum(borders).attr("class","country-borders").attr("d",pathGen);
-  d3.select("#borders-layer").append("path").datum(coasts).attr("class","country-coast").attr("d",pathGen);
  }
  const labelLayer=d3.select("#markers-layer");
  function updateCountryLabels(scale){
@@ -216,8 +214,9 @@ function drawWorld(){
 }
 function refreshMapColors(){
  d3.select("#countries-layer").selectAll("path.country").attr("fill",d=>modeColor(numericId(d.id)));
- const selectedFeature=features.find(d=>numericId(d.id)===game.selectedCountryId);
- d3.select("#selection-layer").selectAll("path.country-selection").data(selectedFeature?[selectedFeature]:[]).join("path").attr("class","country-selection").attr("d",pathGen);
+ const selectedGeometry=worldTopology&&worldTopology.objects&&worldTopology.objects.countries.geometries.find(g=>numericId(g.id)===game.selectedCountryId);
+ const selectedBorder=selectedGeometry?topojson.mesh(worldTopology,worldTopology.objects.countries,(a,b)=>a===selectedGeometry||b===selectedGeometry):null;
+ d3.select("#selection-layer").selectAll("path.country-selection").data(selectedBorder?[selectedBorder]:[]).join("path").attr("class","country-selection").attr("d",pathGen);
  const currentTransform=d3.zoomTransform(d3.select("#world-map").node());
  const minArea=currentTransform.k>=4?55:currentTransform.k>=2.2?160:currentTransform.k>=1.35?360:720;
  const visible=features.filter(f=>pathGen.area(f)>minArea||numericId(f.id)===game.selectedCountryId);
