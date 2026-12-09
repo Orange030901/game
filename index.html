@@ -166,6 +166,7 @@ function drawWorld(){
 }
 function refreshMapColors(){
  d3.select("#countries-layer").selectAll("path.country").attr("fill",d=>modeColor(numericId(d.id))).classed("selected",d=>numericId(d.id)===game.selectedCountryId);
+ d3.select("#markers-layer").selectAll("text.country-label").classed("selected-label",d=>numericId(d.id)===game.selectedCountryId);
  renderProvinceLayer();
 }
 function normalizeName(x){return String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");}
@@ -212,6 +213,7 @@ async function loadProvinces(id){
   });
   renderProvinceLayer();
   addLog("Đã tải "+activeProvinceFeatures.length+" tỉnh/khu vực tại "+selectedCountry().nameVi+" (nguồn địa giới "+activeBoundaryYear+").");
+  updateHeader();
   saveGame(false);
  }catch(error){loadedProvinceCountry=null;activeBoundaryYear=null;$("map-status").textContent="Không tải được dữ liệu tỉnh. Có thể nguồn bản đồ đang tạm gián đoạn.";console.warn("Province map load failed",error);}
 }
