@@ -1,29 +1,412 @@
 <!doctype html>
-<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Đế Chế — Grand Strategy</title>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101923">
+<title>Đế Chế — Grand Strategy</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://www.geoboundaries.org" crossorigin>
 <style>
-:root{color-scheme:dark;--bg:#101a22;--panel:#1b2a35;--line:#3b505e;--gold:#e5bd69}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#edf2f4;font:14px system-ui}header{padding:14px 20px;background:#172630;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}h1{font-size:18px;color:var(--gold);margin:0}main{max-width:1450px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px;margin-bottom:12px}h2{font-size:14px;color:var(--gold);margin:0 0 10px}.stats,.actions{display:flex;gap:8px;flex-wrap:wrap}.stats b{color:var(--gold)}button{background:#294251;color:#fff;border:1px solid #526b79;padding:8px 10px;border-radius:6px;cursor:pointer}button:hover{background:#36596b}.map{display:grid;grid-template-columns:repeat(8,minmax(50px,1fr));gap:5px}.province{min-height:76px;border:1px solid #63727a;border-radius:6px;padding:6px 2px;text-align:center;cursor:pointer;display:flex;flex-direction:column;justify-content:center;font-size:11px}.province.selected{outline:3px solid var(--gold)}.province small{opacity:.85}.player{background:#286b83}.enemy{background:#914b45}.ally{background:#637c53}.neutral{background:#656d72}.muted{color:#a8b8c1}.row{display:flex;justify-content:space-between;gap:8px;margin:7px 0}.asset{border-bottom:1px solid var(--line);padding:7px 0}.positive{color:#7bd69b}.negative{color:#ff9187}#log{max-height:180px;overflow:auto;font-size:12px}.actions button{flex:1}footer{text-align:center;color:#92a3ad;padding:10px;font-size:11px}@media(max-width:850px){main{grid-template-columns:1fr}.map{grid-template-columns:repeat(4,minmax(55px,1fr))}}@media(max-width:430px){.map{grid-template-columns:repeat(3,minmax(65px,1fr))}}
+:root{color-scheme:dark;--bg:#101923;--panel:#17232e;--panel2:#1d2b37;--line:#344653;--muted:#91a3af;--text:#e8edf0;--gold:#d7b66c;--green:#6dbb8e;--red:#d77b73;--blue:#76a9c5;--map-ocean:#aabdc0;--shadow:0 10px 30px #0005}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,select,input{font:inherit}button{color:var(--text);border:1px solid #526574;background:#273946;border-radius:5px;padding:8px 11px;cursor:pointer;transition:.15s}button:hover{background:#354d5c;border-color:#80919b}button:disabled{opacity:.4;cursor:not-allowed}button.primary{background:#725c31;border-color:#b8944c;color:#fff3d7}button.danger{background:#5a302f;border-color:#a75d56}button.good{background:#244c40;border-color:#4c876f}button.ghost{background:transparent}.muted{color:var(--muted)}.gold{color:var(--gold)}.green{color:var(--green)}.red{color:var(--red)}.tiny{font-size:11px}.topbar{height:58px;display:flex;align-items:center;gap:16px;padding:0 18px;background:#111c26;border-bottom:1px solid var(--line);box-shadow:0 2px 12px #0004;position:relative;z-index:5}.brand{font-family:Georgia,serif;font-size:18px;letter-spacing:.09em;color:var(--gold);white-space:nowrap}.brand small{display:block;font:9px/1.2 system-ui;letter-spacing:.22em;color:#99a9b2}.topstats{display:flex;gap:16px;align-items:center;flex:1;justify-content:center;flex-wrap:wrap}.stat{white-space:nowrap;color:#bdc8ce;font-size:12px}.stat b{color:#f0d38d;font-size:14px;margin-left:4px}.top-actions{display:flex;gap:8px;align-items:center}.top-actions button{padding:7px 10px}.tabs{display:flex;gap:2px;overflow-x:auto;padding:7px 14px;background:#182630;border-bottom:1px solid var(--line);scrollbar-width:thin}.tab{border:0;border-radius:3px 3px 0 0;background:transparent;color:#b7c4ca;white-space:nowrap;padding:9px 13px;font-size:12px}.tab.active{background:#2a3b47;color:var(--gold);box-shadow:inset 0 -2px var(--gold)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 368px;gap:10px;max-width:1900px;margin:0 auto;padding:10px;height:calc(100vh - 105px);min-height:570px}.map-shell{position:relative;min-width:0;min-height:0;background:var(--map-ocean);border:1px solid #526975;border-radius:6px;overflow:hidden;box-shadow:var(--shadow)}.map-top{position:absolute;z-index:2;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:10px}.map-top>div{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap}.map-tool{background:#172630eF;border:1px solid #586b74;color:#e4ecee;padding:7px 10px;box-shadow:0 2px 10px #0002}.map-tool select{background:transparent;color:inherit;border:0;outline:0}.map-tool option{background:#1d2b37}.map-title{background:#172630eF;border:1px solid #586b74;color:#e9efef;padding:8px 12px;border-radius:5px;box-shadow:0 2px 10px #0002;max-width:50vw}.map-title strong{color:var(--gold);font-weight:600}.map-title small{display:block;color:#b6c5cb}.map-canvas{width:100%;height:100%;display:block;background:radial-gradient(ellipse at 50% 42%,#c0d0cc,#8fa9b0)}.country{stroke:#586a71;stroke-width:.65;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .15s,opacity .15s}.country:hover{stroke:#fff4ca;stroke-width:1.5}.country.selected{stroke:#f7d986;stroke-width:2.3;filter:drop-shadow(0 0 3px #6d522c)}.province{stroke:#f5f1df;stroke-width:1.1;stroke-linejoin:round;vector-effect:non-scaling-stroke;fill-opacity:.2;cursor:pointer}.province:hover{fill-opacity:.62;stroke:#fff;stroke-width:1.9}.province.selected{fill-opacity:.72;stroke:#ffd778;stroke-width:2.8}.map-bottom{position:absolute;bottom:10px;left:10px;right:10px;display:flex;align-items:end;justify-content:space-between;gap:8px;pointer-events:none}.map-bottom>*{pointer-events:auto}.map-legend{display:flex;gap:10px;flex-wrap:wrap;background:#172630eF;border:1px solid #586b74;border-radius:4px;padding:7px 10px;color:#dae3e6;font-size:11px}.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.map-status{background:#172630eF;border:1px solid #586b74;border-radius:4px;padding:7px 10px;color:#dbe5e7;font-size:11px;max-width:55%}.side{min-width:0;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow)}.side-head{padding:13px 15px 11px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#263743,#1a2832)}.side-head .eyebrow{font-size:10px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}.side-head h2{font:18px Georgia,serif;margin:3px 0 0}.side-content{overflow:auto;padding:13px 14px 20px;flex:1;scrollbar-width:thin;scrollbar-color:#526674 transparent}.section{border:1px solid #354854;background:#1b2a35;border-radius:5px;padding:11px;margin-bottom:10px}.section h3{margin:0 0 9px;font-size:12px;color:var(--gold);letter-spacing:.04em;text-transform:uppercase}.section p{margin:5px 0;color:#b5c1c7}.section-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.metric{background:#14212a;border:1px solid #334854;border-radius:4px;padding:8px}.metric span{display:block;font-size:10px;color:#93a5ae}.metric b{display:block;color:#f0d38d;font-size:16px;margin-top:2px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}.row strong{font-weight:600}.button-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.button-row button{flex:1;min-width:98px}.field{display:flex;flex-direction:column;gap:5px;margin:9px 0}.field label{font-size:11px;color:#afbdc4}.field input,.field select,.field textarea{width:100%;background:#101b24;color:#e8edf0;border:1px solid #435967;border-radius:4px;padding:8px}.field input[type=range]{padding:0;accent-color:#d7b66c}.progress{height:7px;background:#0f1921;border-radius:9px;overflow:hidden;margin:6px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,#8d743f,#dec47e);border-radius:9px}.list{display:flex;flex-direction:column;gap:6px}.list-item{padding:8px;background:#14212a;border:1px solid #334854;border-radius:4px}.list-item strong{display:block}.list-item small{color:#91a3af}.pill{display:inline-block;border:1px solid #526674;border-radius:20px;padding:2px 7px;font-size:10px;color:#c3d0d5}.pill.good{color:#8cd2a8;border-color:#4b8068}.pill.bad{color:#eea19a;border-color:#8a514b}.divider{height:1px;background:#354854;margin:10px 0}.event-log{font-size:11px;color:#b9c5ca;max-height:150px;overflow:auto}.event-log div{padding:5px 0;border-bottom:1px solid #2c3e49}.quote{display:grid;grid-template-columns:1fr auto;gap:4px;padding:7px 0;border-bottom:1px solid #2e404b}.quote:last-child{border-bottom:0}.quote small{display:block;color:#8fa1aa;font-size:10px}.quote b{font-variant-numeric:tabular-nums}.positive{color:#7dcea0}.negative{color:#ed8d83}.info-note{font-size:10px;color:#91a4ae;border-left:2px solid #8f7747;padding-left:8px;margin-top:8px}.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#253943;font-weight:600;text-shadow:0 1px #ffffff7a;pointer-events:none}.toast{position:fixed;z-index:20;bottom:20px;left:50%;transform:translateX(-50%);background:#1e303b;border:1px solid #657b88;color:#eef4f5;border-radius:6px;padding:10px 15px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s;max-width:min(90vw,600px)}.toast.show{opacity:1}.modal-backdrop{position:fixed;z-index:30;inset:0;background:#061018cc;display:none;align-items:center;justify-content:center;padding:18px}.modal-backdrop.open{display:flex}.modal{width:min(620px,100%);background:#192934;border:1px solid #536a78;border-radius:8px;box-shadow:var(--shadow);padding:18px}.modal h2{font:22px Georgia,serif;color:var(--gold);margin:0 0 10px}.modal p{color:#b5c2c8}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.mobile-close{display:none}
+@media(max-width:1050px){.layout{grid-template-columns:minmax(0,1fr) 330px}.topstats{gap:8px}.brand{font-size:15px}}
+@media(max-width:780px){.topbar{height:auto;min-height:56px;padding:8px 10px;gap:8px;flex-wrap:wrap}.brand{font-size:14px}.topstats{order:3;width:100%;justify-content:flex-start;overflow:auto;flex-wrap:nowrap;padding:4px 0}.top-actions{margin-left:auto}.tabs{padding:4px 6px}.tab{padding:9px 10px}.layout{height:auto;min-height:0;display:flex;flex-direction:column;padding:7px;gap:8px}.map-shell{height:58vh;min-height:360px;max-height:640px}.side{min-height:470px}.side-content{max-height:none}.map-title{max-width:65vw}.map-bottom{align-items:flex-start;flex-direction:column}.map-status{max-width:100%}}
+@media(max-width:430px){.stat{font-size:10px}.stat b{font-size:12px}.top-actions button{font-size:11px;padding:6px 8px}.map-shell{height:52vh;min-height:320px}.side{min-height:420px}.section-grid{gap:5px}.metric{padding:6px}.metric b{font-size:14px}}
 </style>
-<header><h1>ĐẾ CHẾ · GRAND STRATEGY</h1><div class="stats">💰 <b id="gold">120</b>　🌾 <b id="food">80</b>　👥 <b id="army">45</b>　📅 Lượt <b id="turn">1</b></div><button id="end">Kết thúc lượt ▶</button></header>
-<main><section class="panel"><div class="row"><h2>BẢN ĐỒ CHIẾN LƯỢC</h2><span class="muted" id="year">Năm 1450</span></div><div id="map" class="map"></div></section>
-<aside>
-<section class="panel"><h2>QUỐC GIA & TỈNH ĐANG CHỌN</h2><div id="info" class="muted">Chọn tỉnh để ra lệnh.</div><div class="actions"><button id="recruit">Tuyển quân</button><button id="build">Phát triển</button><button id="fort">Công sự</button><button id="attack">Tấn công</button></div></section>
-<section class="panel"><h2>THỊ TRƯỜNG TÀI CHÍNH MÔ PHỎNG</h2><p class="muted">Các chỉ số giả lập để mô phỏng phản ứng thị trường trước biến cố. Không phải báo giá thật.</p><div id="mood" class="row"></div><div id="assets"></div></section>
-<section class="panel"><h2>SỰ KIỆN ĐỊA CHÍNH TRỊ</h2><div class="actions"><button id="war">Chiến tranh</button><button id="election">Bầu cử</button></div><div class="actions" style="margin-top:7px"><button id="sanction">Trừng phạt</button><button id="calm">Hạ nhiệt</button></div><p class="muted">Chiến tranh có thể đẩy năng lượng/quốc phòng lên, gây áp lực lên cổ phiếu và vận tải. Bầu cử tạo bất định chính sách; trừng phạt gây gián đoạn chuỗi cung ứng.</p></section>
-<section class="panel"><h2>NHẬT KÝ</h2><div id="log"></div></section></aside></main><footer>Game chiến lược nguyên bản. Chế độ chơi đơn lưu trên trình duyệt. Dữ liệu thị trường hiện là mô phỏng sự kiện, chưa phải kết nối giá trực tiếp.</footer>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">ĐẾ CHẾ <small>GRAND STRATEGY</small></div>
+  <div class="topstats">
+    <span class="stat">💰 Ngân khố<b id="ui-treasury">—</b></span>
+    <span class="stat">👥 Nhân lực<b id="ui-manpower">—</b></span>
+    <span class="stat">⚔ Quân đội<b id="ui-army">—</b></span>
+    <span class="stat">⚖ Ổn định<b id="ui-stability">—</b></span>
+    <span class="stat">📅 Năm<b id="ui-year">—</b></span>
+  </div>
+  <div class="top-actions">
+    <button class="ghost" data-action="save">Lưu</button>
+    <button class="primary" data-action="end-turn">Kết thúc lượt ▶</button>
+  </div>
+</header>
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="overview">Tổng quan</button>
+  <button class="tab" data-tab="economy">Kinh tế</button>
+  <button class="tab" data-tab="military">Quân đội</button>
+  <button class="tab" data-tab="technology">Công nghệ</button>
+  <button class="tab" data-tab="diplomacy">Ngoại giao</button>
+  <button class="tab" data-tab="government">Chính phủ</button>
+  <button class="tab" data-tab="laws">Luật & chính sách</button>
+  <button class="tab" data-tab="buildings">Công trình</button>
+  <button class="tab" data-tab="province">Tỉnh</button>
+  <button class="tab" data-tab="war">Chiến tranh & hòa ước</button>
+  <button class="tab" data-tab="market">Thị trường</button>
+</nav>
+<main class="layout">
+  <section class="map-shell">
+    <div class="map-top">
+      <div>
+        <div class="map-tool"><select id="map-mode" aria-label="Chế độ bản đồ"><option value="political">Bản đồ chính trị</option><option value="economy">Kinh tế</option><option value="population">Dân số</option><option value="army">Quân đội</option><option value="stability">Ổn định</option></select></div>
+        <button class="map-tool" data-action="zoom-in" title="Phóng to">＋</button><button class="map-tool" data-action="zoom-out" title="Thu nhỏ">−</button><button class="map-tool" data-action="zoom-reset" title="Toàn bản đồ">◎</button>
+      </div>
+      <div class="map-title"><strong id="map-country-title">Đang tải bản đồ…</strong><small id="map-country-sub">Chọn một quốc gia hoặc tỉnh trên bản đồ</small></div>
+    </div>
+    <div id="map-loading" class="loading">Đang tải bản đồ chính trị…</div>
+    <svg class="map-canvas" id="world-map" viewBox="0 0 1600 850" role="img" aria-label="Bản đồ chính trị thế giới tương tác">
+      <g id="map-viewport"><g id="countries-layer"></g><g id="provinces-layer"></g><g id="markers-layer"></g></g>
+    </svg>
+    <div class="map-bottom">
+      <div class="map-legend"><span><i class="legend-dot" style="background:#4b82a0"></i>Quốc gia của bạn</span><span><i class="legend-dot" style="background:#a85d51"></i>Đang chiến tranh</span><span><i class="legend-dot" style="background:#8f9862"></i>Đồng minh</span><span><i class="legend-dot" style="background:#d7c9a2"></i>Khác</span></div>
+      <div class="map-status" id="map-status">Bản đồ quốc gia · Chọn quốc gia để xem các tỉnh cấp 1</div>
+    </div>
+  </section>
+  <aside class="side">
+    <div class="side-head"><div class="eyebrow" id="panel-eyebrow">CHIẾN DỊCH · TỔNG QUAN</div><h2 id="panel-title">Bảng điều hành quốc gia</h2></div>
+    <div class="side-content" id="panel-content"><div class="section">Đang khởi tạo chiến dịch…</div></div>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="new-game-modal">
+  <div class="modal">
+    <h2>Chiến dịch mới</h2>
+    <p>Chọn mốc lịch sử và quốc gia đang được chọn trên bản đồ làm quốc gia người chơi.</p>
+    <div class="field"><label for="scenario-select">Kịch bản</label><select id="scenario-select"><option value="2024">Thế giới hiện đại · 2024</option><option value="1939">Thế chiến · 1939</option><option value="1914">Trước Đại chiến · 1914</option><option value="1962">Khủng hoảng tên lửa · 1962</option><option value="1450">Thời đại đế chế · 1450</option></select></div>
+    <div class="field"><label>Quốc gia người chơi</label><strong id="new-game-country">Việt Nam</strong></div>
+    <p class="info-note">Kịch bản hiện dùng bộ quy tắc và mốc năm để khởi tạo chiến dịch; dữ liệu lịch sử chi tiết, biên giới theo từng năm và sự kiện lịch sử đang tiếp tục được mở rộng.</p>
+    <div class="modal-actions"><button data-action="close-new-game">Hủy</button><button class="primary" data-action="start-new-game">Bắt đầu chiến dịch</button></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
 <script>
-const names=['Kinh Thành','Sơn Hà','Đồng Bằng','Hải Cảng','Rừng Bắc','Cao Nguyên','Trấn Tây','Nam Giang','Bình Nguyên','Đồi Đỏ','Hồ Xanh','Cửa Biển','Thung Lũng','Mỏ Sắt','Phố Cổ','Biên Ải','Đảo Ngọc','Bến Cát','Rừng Sâu','Đất Mới','Thành Đông','Thành Tây','Vùng Muối','Cánh Đồng','Đèo Mây','Bờ Bắc','Bờ Nam','Hoang Mạc','Thành Đá','Cảng Lớn','Đất Thánh','Miền Xa'];
-let s={turn:1,gold:120,food:80,army:45,selected:0,p:names.map((n,i)=>({name:n,owner:i<4?'player':i<7?'ally':i<15?'enemy':'neutral',army:i<4?6:i<15?5:2,level:1,fort:0})),log:[]};
-let m={risk:10,assets:[['VN-Index (ảo)',1280,1280],['S&P 500 (ảo)',5200,5200],['NASDAQ (ảo)',18400,18400],['Bitcoin (ảo)',68000,68000],['Năng lượng',100,100],['Quốc phòng',100,100],['Vận tải',100,100],['Ngân hàng',100,100]]};
-const $=id=>document.getElementById(id), near=(a,b)=>Math.abs(a-b)===1||Math.abs(a-b)===8;
-function log(t){s.log.unshift('Lượt '+s.turn+': '+t);s.log=s.log.slice(0,25);$('log').innerHTML=s.log.map(x=>'<div>'+x+'</div>').join('')}
-function render(){ $('gold').textContent=s.gold;$('food').textContent=s.food;$('army').textContent=s.p.filter(x=>x.owner==='player').reduce((a,x)=>a+x.army,0);$('turn').textContent=s.turn;$('year').textContent='Năm '+(1450+Math.floor((s.turn-1)/2)*5);$('map').innerHTML='';s.p.forEach((p,i)=>{let b=document.createElement('button');b.className='province '+p.owner+(i===s.selected?' selected':'');b.innerHTML=p.name+'<small>'+({player:'Bạn',enemy:'Đối thủ',ally:'Đồng minh',neutral:'Trung lập'}[p.owner])+'</small><small>⚔ '+p.army+'</small>';b.onclick=()=>{s.selected=i;render()};$('map').append(b)});let p=s.p[s.selected];$('info').innerHTML='<b>'+p.name+'</b><div class="row"><span>Chủ sở hữu</span><b>'+p.owner+'</b></div><div class="row"><span>Quân đồn trú</span><b>'+p.army+'</b></div><div class="row"><span>Cấp phát triển / công sự</span><b>'+p.level+' / '+p.fort+'</b></div>';['recruit','build','fort'].forEach(id=>$(id).disabled=p.owner!=='player');$('attack').disabled=p.owner!=='player'||!s.p.some((x,i)=>x.owner!=='player'&&near(i,s.selected));localStorage.setItem('grand_strategy_save',JSON.stringify(s))}
-function market(){ $('mood').innerHTML='<b>'+(m.risk>60?'Biến động cao':m.risk>30?'Rủi ro tăng':'Thị trường ổn định')+'</b><span>Rủi ro '+m.risk+'/100</span>';$('assets').innerHTML=m.assets.map(a=>'<div class="asset row"><span>'+a[0]+'</span><b>'+a[1].toLocaleString('en-US',{maximumFractionDigits:2})+'</b></div>').join('')}
-function event(t){let e={war:{name:'Chiến tranh',risk:35,change:{'Năng lượng':12,'Quốc phòng':18,'Vận tải':-14,'VN-Index (ảo)':-4,'S&P 500 (ảo)':-5,'NASDAQ (ảo)':-7,'Bitcoin (ảo)':-3}},election:{name:'Bầu cử bất định',risk:20,change:{'VN-Index (ảo)':-3,'S&P 500 (ảo)':-2,'NASDAQ (ảo)':-2,'Ngân hàng':-4,'Quốc phòng':3}},sanction:{name:'Trừng phạt thương mại',risk:28,change:{'Năng lượng':7,'Vận tải':-12,'NASDAQ (ảo)':-5,'VN-Index (ảo)':-3}}};if(t==='calm'){m.risk=10;m.assets.forEach(a=>a[1]=a[2]);log('Căng thẳng hạ nhiệt, chỉ số mô phỏng trở về mức nền.')}else{let x=e[t];m.risk=Math.min(100,m.risk+x.risk);m.assets.forEach(a=>{if(x.change[a[0]])a[1]*=1+x.change[a[0]]/100});log('Sự kiện '+x.name+' tác động đến thị trường mô phỏng.')}market()}
-$('recruit').onclick=()=>{let p=s.p[s.selected];if(s.gold<12||s.food<3)return alert('Không đủ nguồn lực');s.gold-=12;s.food-=3;p.army+=5;log('Tuyển quân tại '+p.name);render()};
-$('build').onclick=()=>{let p=s.p[s.selected];if(s.gold<30)return alert('Cần 30 vàng');s.gold-=30;p.level++;log('Phát triển '+p.name);render()};
-$('fort').onclick=()=>{let p=s.p[s.selected];if(s.gold<20)return alert('Cần 20 vàng');s.gold-=20;p.fort++;log('Xây công sự tại '+p.name);render()};
-$('attack').onclick=()=>{let p=s.p[s.selected],i=s.p.findIndex((x,j)=>x.owner!=='player'&&near(j,s.selected));if(i<0)return;let q=s.p[i],a=p.army*(.8+Math.random()*.5),d=q.army*(1+q.fort*.2)*(.8+Math.random()*.5);p.army=Math.max(1,p.army-Math.ceil(q.army*.25));if(a>d){q.owner='player';q.army=Math.max(1,Math.floor(p.army*.4));log('Chiếm được '+q.name)}else{q.army=Math.max(1,q.army-1);log('Tấn công '+q.name+' thất bại')}render()};
-$('end').onclick=()=>{s.turn++;let n=s.p.filter(p=>p.owner==='player').length;s.gold+=n*5;s.food+=n*3;s.p.filter(p=>p.owner==='enemy').forEach(p=>{let i=s.p.findIndex((x,j)=>x.owner==='player'&&near(j,s.p.indexOf(p)));if(i>=0&&Math.random()<.15){s.p[i].army=Math.max(1,s.p[i].army-1);log('Đối thủ tập kích '+s.p[i].name)}});render()};
-$('war').onclick=()=>event('war');$('election').onclick=()=>event('election');$('sanction').onclick=()=>event('sanction');$('calm').onclick=()=>event('calm');
-try{let old=JSON.parse(localStorage.getItem('grand_strategy_save'));if(old?.p?.length===32)s=old}catch{}render();market();if(!s.log.length)log('Vương quốc Bình Minh đã sẵn sàng. Hãy mở rộng lãnh thổ.');
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = value => String(value == null ? "" : value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;","'":"&#39;"}[c]));
+const fmt = n => Math.round(Number(n)||0).toLocaleString("vi-VN");
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const numericId=id=>String(id).padStart(3,"0");
+const iso3={"004":"AFG","008":"ALB","012":"DZA","024":"AGO","032":"ARG","036":"AUS","040":"AUT","050":"BGD","051":"ARM","056":"BEL","064":"BTN","068":"BOL","070":"BIH","072":"BWA","076":"BRA","100":"BGR","104":"MMR","108":"BDI","112":"BLR","116":"KHM","120":"CMR","124":"CAN","144":"LKA","152":"CHL","156":"CHN","158":"TWN","170":"COL","180":"COD","188":"CRI","191":"HRV","196":"CYP","203":"CZE","204":"BEN","208":"DNK","214":"DOM","218":"ECU","222":"SLV","231":"ETH","232":"ERI","233":"EST","238":"FLK","242":"FJI","246":"FIN","250":"FRA","268":"GEO","276":"DEU","288":"GHA","300":"GRC","320":"GTM","324":"GIN","328":"GUY","332":"HTI","340":"HND","348":"HUN","352":"ISL","356":"IND","360":"IDN","364":"IRN","368":"IRQ","372":"IRL","376":"ISR","380":"ITA","384":"CIV","388":"JAM","392":"JPN","398":"KAZ","400":"JOR","404":"KEN","408":"PRK","410":"KOR","414":"KWT","417":"KGZ","418":"LAO","422":"LBN","426":"LSO","428":"LVA","430":"LBR","434":"LBY","440":"LTU","442":"LUX","450":"MDG","454":"MWI","458":"MYS","466":"MLI","478":"MRT","484":"MEX","496":"MNG","499":"MNE","504":"MAR","508":"MOZ","512":"OMN","516":"NAM","524":"NPL","528":"NLD","540":"NCL","548":"VUT","554":"NZL","562":"NER","566":"NGA","578":"NOR","586":"PAK","591":"PAN","598":"PNG","600":"PRY","604":"PER","608":"PHL","616":"POL","620":"PRT","626":"TLS","630":"PRI","634":"QAT","642":"ROU","643":"RUS","646":"RWA","682":"SAU","686":"SEN","688":"SRB","694":"SLE","703":"SVK","704":"VNM","705":"SVN","706":"SOM","710":"ZAF","716":"ZWE","724":"ESP","728":"SSD","729":"SDN","732":"ESH","740":"SUR","748":"SWZ","752":"SWE","756":"CHE","760":"SYR","762":"TJK","764":"THA","768":"TGO","780":"TTO","784":"ARE","788":"TUN","792":"TUR","795":"TKM","800":"UGA","804":"UKR","807":"MKD","818":"EGY","826":"GBR","834":"TZA","840":"USA","854":"BFA","858":"URY","860":"UZB","862":"VEN","887":"YEM","894":"ZMB"};
+const nameVi={"Vietnam":"Việt Nam","United States of America":"Hoa Kỳ","United States":"Hoa Kỳ","China":"Trung Quốc","Russia":"Nga","Russian Federation":"Nga","India":"Ấn Độ","United Kingdom":"Vương quốc Anh","France":"Pháp","Germany":"Đức","Japan":"Nhật Bản","Ukraine":"Ukraina","Thailand":"Thái Lan","Cambodia":"Campuchia","Laos":"Lào","Myanmar":"Myanmar","Australia":"Úc","Canada":"Canada","Brazil":"Brazil","Indonesia":"Indonesia","South Korea":"Hàn Quốc","North Korea":"Triều Tiên","Iran":"Iran","Israel":"Israel","Türkiye":"Thổ Nhĩ Kỳ","Turkey":"Thổ Nhĩ Kỳ","Saudi Arabia":"Ả Rập Xê Út","Pakistan":"Pakistan","Poland":"Ba Lan","Italy":"Ý","Spain":"Tây Ban Nha","Taiwan":"Đài Loan","Mexico":"Mexico","Afghanistan":"Afghanistan","Singapore":"Singapore","Malaysia":"Malaysia","Philippines":"Philippines","Netherlands":"Hà Lan","Belgium":"Bỉ","Sweden":"Thụy Điển","Norway":"Na Uy","Finland":"Phần Lan","Denmark":"Đan Mạch","Switzerland":"Thụy Sĩ","Egypt":"Ai Cập","South Africa":"Nam Phi","New Zealand":"New Zealand"};
+const isoNumeric=id=>numericId(id);
+function seedRand(seed){let x=(Number(seed)||101)+17;return ()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296;};}
+function makeCountry(feature){
+ const id=numericId(feature.id), r=seedRand(id), name=feature.properties&&feature.properties.name||("Quốc gia "+id);
+ const pop=Math.round(2+r()*145), gdp=Math.round(8+r()*920);
+ return {id,name,nameVi:nameVi[name]||name,iso:iso3[id]||"",owner:id,treasury:Math.round(110+r()*550),population:pop*1000000,gdp:gdp*10,manpower:Math.round(pop*3.8),stability:Math.round(48+r()*43),relations:0,industry:Math.round(15+r()*85),research:Math.round(3+r()*12),tax:18,government:"Cộng hòa",alliances:[],debt:0,army:Math.round(8+r()*60),navy:Math.round(r()*10),airforce:Math.round(r()*12),unrest:Math.round(r()*15),warSupport:Math.round(35+r()*40),legacy:0};
+}
+const game={
+ version:2,year:2024,turn:1,playerId:"704",selectedCountryId:"704",selectedProvinceKey:null,activeTab:"overview",mapMode:"political",
+ countries:{},provinces:{},wars:[],pacts:[],log:[],tax:18,armyMaintenance:70,researchFunding:12,stability:71,treasury:420,manpower:180,food:95,influence:50,research:18,debt:0,
+ tech:{industry:0,logistics:0,infantry:0,artillery:0,aviation:0,naval:0,medicine:0,diplomacy:0},
+ buildings:{administration:0,factory:0,fort:0,port:0,conscription:0,university:0,hospital:0},
+ laws:{conscription:"Cân bằng",tax:"Thuế vừa phải",trade:"Tự do thương mại",press:"Tự do có giới hạn"},
+ market:{risk:18,events:[],assets:[{name:"VN-Index (mô phỏng)",price:1280,base:1280,unit:"điểm"},{name:"S&P 500 (mô phỏng)",price:5200,base:5200,unit:"điểm"},{name:"NASDAQ (mô phỏng)",price:18400,base:18400,unit:"điểm"},{name:"Bitcoin (mô phỏng)",price:68000,base:68000,unit:"USD"},{name:"Năng lượng",price:100,base:100,unit:"chỉ số"},{name:"Quốc phòng",price:100,base:100,unit:"chỉ số"},{name:"Vận tải",price:100,base:100,unit:"chỉ số"},{name:"Ngân hàng",price:100,base:100,unit:"chỉ số"}]},
+ settings:{showProvinces:true}
+};
+let features=[],projection=null,pathGen=null,zoomBehavior=null,loadedProvinceCountry=null,activeProvinceFeatures=[],provinceMetaCache={},mapReady=false,moveMode=false,toastTimer=null;
+function getCountry(id){return game.countries[numericId(id)];}
+function player(){return getCountry(game.playerId);}
+function selectedCountry(){return getCountry(game.selectedCountryId);}
+function province(key){return game.provinces[key];}
+function countryColor(id){
+ const c=getCountry(id); if(!c)return "#c9c5b4";
+ if(c.owner===game.playerId)return "#4d86a4";
+ if(game.wars.some(w=>w.target===id||w.attacker===id))return "#a85d51";
+ if(game.pacts.some(p=>p.type==="alliance"&&(p.a===id||p.b===id)))return "#879a62";
+ const colors=["#c9b99b","#b5ad91","#c0b9a7","#b2b6a1","#c6ae9b","#aeb9b5","#c9c4ab"];
+ return colors[(Number(id)||1)%colors.length];
+}
+function modeColor(id){
+ const c=getCountry(id);if(!c)return "#c9c5b4";
+ if(game.mapMode==="political")return countryColor(id);
+ if(game.mapMode==="economy"){const v=clamp(c.gdp/900,0,1);return d3.interpolateYlGnBu(v);}
+ if(game.mapMode==="population"){const v=clamp(c.population/1500000000,0,1);return d3.interpolateOrRd(v);}
+ if(game.mapMode==="army"){const v=clamp(c.army/100,0,1);return d3.interpolateReds(v);}
+ return d3.interpolateRdYlGn(clamp(c.stability/100,0,1));
+}
+function notify(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600);}
+function addLog(message){game.log.unshift("Năm "+game.year+" · "+message);game.log=game.log.slice(0,28);}
+function saveGame(show){try{localStorage.setItem("deche-grand-strategy-v2",JSON.stringify(game));if(show)notify("Đã lưu chiến dịch trên trình duyệt này.");}catch(e){notify("Không lưu được: bộ nhớ trình duyệt có thể đã đầy.");}}
+function loadSave(){try{const old=JSON.parse(localStorage.getItem("deche-grand-strategy-v2")||"null");if(old&&old.version===2&&old.countries&&old.market){Object.assign(game,old);}}catch(e){}}
+function money(n){return fmt(n)+" vàng";}
+function playerProvinceCount(){return Object.values(game.provinces).filter(p=>p.owner===game.playerId).length;}
+function playerArmy(){return Object.values(game.provinces).filter(p=>p.owner===game.playerId).reduce((n,p)=>n+(p.army||0),0)+(player()?player().army:0);}
+function updateHeader(){
+ $("ui-treasury").textContent=fmt(game.treasury);
+ $("ui-manpower").textContent=fmt(game.manpower);
+ $("ui-army").textContent=fmt(playerArmy());
+ $("ui-stability").textContent=fmt(game.stability)+"%";
+ $("ui-year").textContent=game.year;
+ $("map-country-title").textContent=selectedCountry()?selectedCountry().nameVi:"Bản đồ thế giới";
+ $("map-country-sub").textContent=selectedCountry()?"Quốc gia được chọn · "+(selectedCountry().iso||"Mã bản đồ "+game.selectedCountryId):"Chọn quốc gia hoặc tỉnh";
+ $("map-status").textContent=loadedProvinceCountry===game.selectedCountryId&&activeProvinceFeatures.length?"Đang hiển thị "+activeProvinceFeatures.length+" đơn vị hành chính cấp 1 · Chọn tỉnh để mở bảng điều khiển":"Bản đồ chính trị thế giới · Nhấp quốc gia để tải ranh giới tỉnh";
+ $("panel-eyebrow").textContent="CHIẾN DỊCH · "+game.year;
+}
+function drawWorld(){
+ const svg=d3.select("#world-map"), viewport=d3.select("#map-viewport");
+ projection=d3.geoNaturalEarth1().fitSize([1600,850],{type:"FeatureCollection",features});
+ pathGen=d3.geoPath(projection);
+ const layer=d3.select("#countries-layer");
+ layer.selectAll("path").data(features).join("path").attr("class","country").attr("data-id",d=>numericId(d.id)).attr("d",pathGen)
+ .attr("fill",d=>modeColor(numericId(d.id)))
+ .classed("selected",d=>numericId(d.id)===game.selectedCountryId)
+ .on("click",(event,d)=>{if(moveMode){notify("Hãy chọn một tỉnh trên lớp ranh giới cấp 1 để di chuyển quân.");return;}selectCountry(numericId(d.id));})
+ .on("mousemove",(event,d)=>{const c=getCountry(d.id);if(c){$("map-country-sub").textContent=c.nameVi+" · Dân số mô phỏng "+fmt(c.population);}})
+ .on("mouseleave",()=>{$("map-country-sub").textContent=selectedCountry()?"Quốc gia được chọn · "+(selectedCountry().iso||""):"Chọn quốc gia hoặc tỉnh";});
+ zoomBehavior=d3.zoom().scaleExtent([1,12]).on("zoom",event=>viewport.attr("transform",event.transform));
+ svg.call(zoomBehavior).on("dblclick.zoom",null);
+ $("map-loading").style.display="none";
+ mapReady=true;
+ refreshMapColors();
+ loadProvinces(game.selectedCountryId);
+}
+function refreshMapColors(){
+ d3.select("#countries-layer").selectAll("path.country").attr("fill",d=>modeColor(numericId(d.id))).classed("selected",d=>numericId(d.id)===game.selectedCountryId);
+ renderProvinceLayer();
+}
+function normalizeName(x){return String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+async function fetchAdminMetadata(id){
+ const c=getCountry(id);if(!c)return null;
+ if(provinceMetaCache[id])return provinceMetaCache[id];
+ let iso=c.iso||iso3[numericId(id)];
+ if(iso){
+  try{
+   const response=await fetch("https://www.geoboundaries.org/api/current/gbOpen/"+iso+"/ADM1/",{cache:"force-cache"});
+   if(response.ok){const item=await response.json();provinceMetaCache[id]=Array.isArray(item)?item[0]:item;return provinceMetaCache[id];}
+  }catch(e){}
+ }
+ try{
+  const response=await fetch("https://www.geoboundaries.org/api/current/gbOpen/ALL/ADM1/",{cache:"force-cache"});
+  if(response.ok){const items=await response.json();const target=normalizeName(c.name);const found=(Array.isArray(items)?items:[]).find(x=>normalizeName(x.boundaryName)===target||normalizeName(x.boundaryISO)===normalizeName(iso));if(found){provinceMetaCache[id]=found;return found;}}
+ }catch(e){}
+ return null;
+}
+async function loadProvinces(id){
+ if(!mapReady||!game.settings.showProvinces)return;
+ id=numericId(id);
+ if(loadedProvinceCountry===id){renderProvinceLayer();return;}
+ loadedProvinceCountry=id;activeProvinceFeatures=[];d3.select("#provinces-layer").selectAll("*").remove();
+ $("map-status").textContent="Đang tải dữ liệu tỉnh cấp 1…";
+ const meta=await fetchAdminMetadata(id);
+ if(id!==game.selectedCountryId)return;
+ if(!meta){$("map-status").textContent="Nguồn ranh giới tỉnh chưa cung cấp lớp cấp 1 cho quốc gia này. Bản đồ quốc gia vẫn hoạt động.";return;}
+ const url=meta.simplifiedGeometryGeoJSON||meta.gjDownloadURL;
+ if(!url){$("map-status").textContent="Không có tệp hình học tỉnh cho quốc gia này.";return;}
+ try{
+  const data=await d3.json(url);
+  if(id!==game.selectedCountryId)return;
+  activeProvinceFeatures=data.type==="FeatureCollection"?data.features:(data.features||[]);
+  activeProvinceFeatures.forEach((f,i)=>{
+   const props=f.properties||{}, rawId=props.shapeID||props.shapeISO||props.shapeName||props.NAME_1||props.name||i;
+   const key=id+":"+String(rawId);
+   if(!game.provinces[key]){
+    const r=seedRand(id+String(i)+String(rawId));
+    game.provinces[key]={key:key,id:String(rawId),countryId:id,name:props.shapeName||props.NAME_1||props.name||("Vùng "+(i+1)),owner:id,population:Math.round(150000+r()*2800000),industry:Math.round(8+r()*70),defense:Math.round(10+r()*40),fort:0,army:Math.round(1000+r()*8000),resources:["Lương thực","Sắt","Than","Dầu khí","Dệt may"][Math.floor(r()*5)],buildings:{factory:0,fort:0,port:0,university:0,conscription:0,hospital:0}};
+   }
+   f.__gameKey=key;
+  });
+  renderProvinceLayer();
+  addLog("Đã tải "+activeProvinceFeatures.length+" tỉnh/khu vực tại "+selectedCountry().nameVi+".");
+  saveGame(false);
+ }catch(error){$("map-status").textContent="Không tải được dữ liệu tỉnh. Có thể nguồn bản đồ đang tạm gián đoạn.";console.warn("Province map load failed",error);}
+}
+function renderProvinceLayer(){
+ if(!mapReady||!activeProvinceFeatures.length)return;
+ const layer=d3.select("#provinces-layer");
+ layer.selectAll("path.province").data(activeProvinceFeatures,d=>d.__gameKey).join("path")
+ .attr("class",d=>"province"+(d.__gameKey===game.selectedProvinceKey?" selected":""))
+ .attr("d",pathGen)
+ .attr("fill",d=>{const p=province(d.__gameKey);return p&&p.owner===game.playerId?"#367eae":p&&game.wars.some(w=>w.target===p.owner)?"#a44f47":"#b8aa89";})
+ .attr("stroke",d=>{const p=province(d.__gameKey);return p&&p.owner===game.playerId?"#e6f1f5":"#f2e8ce";})
+ .on("click",(event,d)=>{event.stopPropagation();if(moveMode){moveArmyTo(d.__gameKey);return;}selectProvince(d.__gameKey);})
+ .on("mousemove",(event,d)=>{const p=province(d.__gameKey);if(p)$("map-country-sub").textContent=p.name+" · "+(getCountry(p.owner)?.nameVi||"Đã đổi chủ");});
+}
+function selectCountry(id){
+ id=numericId(id);if(!getCountry(id))return;
+ game.selectedCountryId=id;game.selectedProvinceKey=null;
+ $("new-game-country").textContent=getCountry(id).nameVi;
+ refreshMapColors();updateHeader();renderPanel();loadProvinces(id);saveGame(false);
+}
+function selectProvince(key){
+ const p=province(key);if(!p)return;
+ game.selectedProvinceKey=key;game.selectedCountryId=p.countryId;
+ refreshMapColors();updateHeader();renderPanel();saveGame(false);
+}
+function selectedProvince(){return province(game.selectedProvinceKey);}
+function resetGame(countryId,year){
+ const preservedCountries=game.countries, allFeatures=features;
+ const fresh={version:2,year:Number(year)||2024,turn:1,playerId:numericId(countryId),selectedCountryId:numericId(countryId),selectedProvinceKey:null,activeTab:"overview",mapMode:"political",countries:preservedCountries,provinces:{},wars:[],pacts:[],log:[],tax:18,armyMaintenance:70,researchFunding:12,stability:72,treasury:420,manpower:180,food:95,influence:50,research:18,debt:0,tech:{industry:0,logistics:0,infantry:0,artillery:0,aviation:0,naval:0,medicine:0,diplomacy:0},buildings:{administration:0,factory:0,fort:0,port:0,conscription:0,university:0,hospital:0},laws:{conscription:"Cân bằng",tax:"Thuế vừa phải",trade:"Tự do thương mại",press:"Tự do có giới hạn"},market:{risk:18,events:[],assets:game.market.assets.map(a=>({name:a.name,price:a.base,base:a.base,unit:a.unit}))},settings:{showProvinces:true}};
+ Object.keys(game).forEach(k=>delete game[k]);Object.assign(game,fresh);
+ loadedProvinceCountry=null;activeProvinceFeatures=[];moveMode=false;
+ addLog("Chiến dịch mới bắt đầu với "+getCountry(game.playerId).nameVi+".");
+ $("new-game-modal").classList.remove("open");
+ selectCountry(game.playerId);updateHeader();renderPanel();saveGame(false);
+}
+function renderPanel(){
+ updateHeader();
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===game.activeTab));
+ const titles={overview:["Tổng quan","Bảng điều hành quốc gia"],economy:["Kinh tế & ngân sách","Ngân sách quốc gia"],military:["Lực lượng vũ trang","Quân đội và tướng lĩnh"],technology:["Nghiên cứu","Cây công nghệ"],diplomacy:["Đối ngoại","Quan hệ giữa các quốc gia"],government:["Nhà nước","Chính phủ và nội các"],laws:["Thể chế","Luật và chính sách"],buildings:["Phát triển","Công trình quốc gia"],province:["Quản trị địa phương","Tỉnh đang chọn"],war:["Mặt trận","Chiến tranh và hòa ước"],market:["Địa chính trị & tài chính","Thị trường mô phỏng"]};
+ $("panel-eyebrow").textContent="CHIẾN DỊCH · "+game.year+" · LƯỢT "+game.turn;
+ $("panel-title").textContent=titles[game.activeTab][1];
+ const c=player(),target=selectedCountry(),p=selectedProvince();
+ let html="";
+ if(game.activeTab==="overview"){
+  html+='<div class="section"><h3>'+esc(c.nameVi)+' · Quốc gia người chơi</h3><div class="section-grid"><div class="metric"><span>Ngân khố</span><b>'+fmt(game.treasury)+'</b></div><div class="metric"><span>Nhân lực</span><b>'+fmt(game.manpower)+'</b></div><div class="metric"><span>Ổn định</span><b>'+fmt(game.stability)+'%</b></div><div class="metric"><span>Điểm nghiên cứu</span><b>'+fmt(game.research)+'</b></div></div><div class="row"><span>Dân số quốc gia (ước tính game)</span><strong>'+fmt(c.population)+'</strong></div><div class="row"><span>GDP mô phỏng</span><strong>'+fmt(c.gdp)+'</strong></div><div class="row"><span>Quân đội tổng</span><strong>'+fmt(playerArmy())+'</strong></div><div class="row"><span>Điểm ảnh hưởng</span><strong>'+fmt(game.influence)+'</strong></div></div>';
+  html+='<div class="section"><h3>Quốc gia đang xem</h3><div class="row"><strong>'+esc(target.nameVi)+'</strong><span class="pill">'+(target.id===game.playerId?"Quốc gia của bạn":target.owner===game.playerId?"Có lãnh thổ bị chiếm":"Độc lập")+'</span></div><div class="row"><span>Quan hệ ngoại giao</span><b>'+fmt(target.relations)+' / 100</b></div><div class="row"><span>Ổn định</span><b>'+target.stability+'%</b></div><div class="button-row"><button data-action="open-diplomacy">Ngoại giao</button><button data-action="open-province">Xem tỉnh</button></div></div>';
+  html+='<div class="section"><h3>Nhật ký chiến dịch</h3><div class="event-log">'+(game.log.length?game.log.map(x=>"<div>"+esc(x)+"</div>").join(""):"<div>Chưa có sự kiện. Hãy chọn tab để điều hành quốc gia.</div>")+'</div><div class="button-row"><button data-action="new-game">Chiến dịch mới</button><button data-action="save">Lưu chiến dịch</button></div></div>';
+ }
+ if(game.activeTab==="economy"){
+  html+='<div class="section"><h3>Thu chi ngân sách</h3><div class="section-grid"><div class="metric"><span>Ngân khố</span><b>'+fmt(game.treasury)+'</b></div><div class="metric"><span>Nợ công</span><b>'+fmt(game.debt)+'</b></div><div class="metric"><span>Thu nhập dự kiến/lượt</span><b class="green">+'+fmt(calculateIncome())+'</b></div><div class="metric"><span>Chi phí duy trì</span><b class="red">-'+fmt(calculateExpenses())+'</b></div></div><div class="field"><label>Thuế suất · '+game.tax+'%</label><input type="range" min="5" max="45" step="1" value="'+game.tax+'" data-slider="tax"><div class="row"><small class="muted">Thấp: tăng ổn định</small><small class="muted">Cao: tăng thu, tăng bất mãn</small></div></div><div class="field"><label>Duy trì quân đội · '+game.armyMaintenance+'%</label><input type="range" min="30" max="100" step="5" value="'+game.armyMaintenance+'" data-slider="armyMaintenance"></div><div class="field"><label>Ngân sách nghiên cứu · '+game.researchFunding+'%</label><input type="range" min="0" max="35" step="1" value="'+game.researchFunding+'" data-slider="researchFunding"></div><div class="button-row"><button data-action="take-loan">Vay 100 vàng</button><button data-action="repay-loan">Trả 50 vàng nợ</button><button data-action="invest-economy">Đầu tư kinh tế</button></div></div>';
+  html+='<div class="section"><h3>Sản xuất và tăng trưởng</h3><div class="row"><span>Chỉ số công nghiệp</span><b>'+c.industry+'</b></div><div class="progress"><i style="width:'+c.industry+'%"></i></div><div class="row"><span>Thực phẩm</span><b>'+fmt(game.food)+'</b></div><p>Thuế, công nghiệp, hậu cần và ổn định tác động đến thu nhập theo mỗi lượt. Số liệu là đơn vị trong game, không phải thống kê quốc gia ngoài đời.</p></div>';
+ }
+ if(game.activeTab==="military"){
+  html+='<div class="section"><h3>Quân lực quốc gia</h3><div class="section-grid"><div class="metric"><span>Nhân lực sẵn sàng</span><b>'+fmt(game.manpower)+'</b></div><div class="metric"><span>Tổng quân</span><b>'+fmt(playerArmy())+'</b></div><div class="metric"><span>Lục quân</span><b>'+fmt(c.army)+'</b></div><div class="metric"><span>Không quân</span><b>'+fmt(c.airforce)+'</b></div></div><div class="row"><span>Hải quân</span><b>'+fmt(c.navy)+'</b></div><div class="row"><span>Học thuyết bộ binh</span><b>Cấp '+game.tech.infantry+'</b></div><div class="button-row"><button data-action="recruit-army">Tuyển 5.000 quân</button><button data-action="train-general">Tuyển tướng</button></div></div>';
+  html+='<div class="section"><h3>Đơn vị tại tỉnh chọn</h3>'+(p?'<div class="row"><strong>'+esc(p.name)+'</strong><span class="pill">'+(p.owner===game.playerId?"Kiểm soát":"Địch kiểm soát")+'</span></div><div class="row"><span>Quân đồn trú</span><b>'+fmt(p.army)+'</b></div><div class="button-row"><button data-action="recruit-province" '+(p.owner!==game.playerId?"disabled":"")+'>Bổ sung quân</button><button data-action="move-mode" '+(p.owner!==game.playerId?"disabled":"")+'>Di chuyển quân</button></div>':'<p>Chọn một tỉnh trên bản đồ để quản lý đơn vị, quân đồn trú và tuyến di chuyển.</p>')+'</div>';
+  html+='<div class="section"><h3>Học thuyết và hậu cần</h3><p>Hậu cần tăng hiệu quả di chuyển; công nghệ bộ binh, pháo binh, hàng không và hải quân nâng sức chiến đấu.</p><div class="row"><span>Hậu cần</span><b>Cấp '+game.tech.logistics+'</b></div><div class="row"><span>Pháo binh</span><b>Cấp '+game.tech.artillery+'</b></div></div>';
+ }
+ if(game.activeTab==="technology"){
+  const techs=[["industry","Công nghiệp","Tăng thu nhập và hiệu suất công trình"],["logistics","Hậu cần","Giảm tổn thất khi di chuyển, tăng tiếp tế"],["infantry","Bộ binh","Tăng sức chiến đấu lục quân"],["artillery","Pháo binh","Tăng sát thương trong chiến đấu"],["aviation","Hàng không","Mở rộng sức mạnh không quân"],["naval","Hải quân","Tăng hiệu quả hạm đội và cảng"],["medicine","Y tế","Giảm tổn thất và tăng tăng trưởng dân số"],["diplomacy","Ngoại giao","Giảm chi phí hiệp ước và tăng ảnh hưởng"]];
+  html+='<div class="section"><h3>Điểm nghiên cứu: '+game.research+'</h3><p>Chọn hướng ưu tiên. Mỗi cấp tốn 12 điểm nghiên cứu và một phần ngân sách qua từng lượt.</p><div class="list">'+techs.map(t=>'<div class="list-item"><div class="row"><strong>'+t[1]+' · Cấp '+game.tech[t[0]]+'</strong><span class="pill">12 điểm</span></div><small>'+t[2]+'</small><div class="button-row"><button data-action="research" data-tech="'+t[0]+'" '+(game.research<12?"disabled":"")+' >Nghiên cứu cấp tiếp</button></div></div>').join("")+'</div></div>';
+ }
+ if(game.activeTab==="diplomacy"){
+  html+='<div class="section"><h3>Đối tượng ngoại giao</h3><div class="row"><strong>'+esc(target.nameVi)+'</strong><span class="pill">'+(target.id===game.playerId?"Bản thân":target.owner===game.playerId?"Lãnh thổ bị chiếm":"Quốc gia độc lập")+'</span></div><div class="row"><span>Quan hệ</span><b>'+target.relations+'/100</b></div><div class="row"><span>GDP mô phỏng</span><b>'+fmt(target.gdp)+'</b></div><div class="row"><span>Quân đội</span><b>'+fmt(target.army)+'</b></div><div class="button-row"><button data-action="improve-relations" '+(target.id===game.playerId?"disabled":"")+'>Cải thiện quan hệ</button><button data-action="trade-pact" '+(target.id===game.playerId?"disabled":"")+'>Hiệp định thương mại</button><button data-action="alliance" '+(target.id===game.playerId?"disabled":"")+'>Đề nghị liên minh</button></div><div class="button-row"><button data-action="nap" '+(target.id===game.playerId?"disabled":"")+'>Không xâm lược</button><button class="danger" data-action="declare-war" '+(target.id===game.playerId||atWar(target.id)?"disabled":"")+'>Tuyên chiến</button></div></div>';
+  html+='<div class="section"><h3>Quan hệ đang có hiệu lực</h3><div class="list">'+(game.pacts.length?game.pacts.map(x=>'<div class="list-item"><strong>'+esc(getCountry(x.b===game.playerId?x.a:x.b)?.nameVi||"Quốc gia")+' · '+esc(x.label)+'</strong><small>Hiệu lực trong chiến dịch</small></div>').join(""):'<p>Chưa có hiệp ước hay liên minh.</p>')+'</div></div>';
+ }
+ if(game.activeTab==="government"){
+  html+='<div class="section"><h3>Chính phủ và ổn định</h3><div class="metric"><span>Ổn định quốc gia</span><b>'+game.stability+'%</b></div><div class="progress"><i style="width:'+game.stability+'%"></i></div><div class="row"><span>Thể chế hiện tại</span><b>'+esc(c.government)+'</b></div><div class="row"><span>Ủng hộ chiến tranh</span><b>'+c.warSupport+'%</b></div><div class="row"><span>Bất ổn xã hội</span><b>'+c.unrest+'%</b></div><div class="button-row"><button data-action="change-government">Thay đổi chính thể</button><button data-action="election">Tổ chức bầu cử</button></div></div>';
+  html+='<div class="section"><h3>Nội các và cố vấn</h3><div class="list"><div class="list-item"><strong>Cố vấn kinh tế</strong><small>Tăng nhẹ thu nhập mỗi lượt · có thể bổ nhiệm</small><button data-action="advisor-economy">Bổ nhiệm · 20 ảnh hưởng</button></div><div class="list-item"><strong>Cố vấn quốc phòng</strong><small>Giảm chi phí duy trì quân đội</small><button data-action="advisor-military">Bổ nhiệm · 20 ảnh hưởng</button></div><div class="list-item"><strong>Cố vấn ngoại giao</strong><small>Tăng hiệu quả cải thiện quan hệ</small><button data-action="advisor-diplomacy">Bổ nhiệm · 20 ảnh hưởng</button></div></div></div>';
+ }
+ if(game.activeTab==="laws"){
+  const choices=[["tax","Chính sách thuế",["Thuế thấp","Thuế vừa phải","Thuế cao"]],["conscription","Nghĩa vụ quân sự",["Tình nguyện","Cân bằng","Tổng động viên"]],["trade","Thương mại",["Bảo hộ","Tự do thương mại","Trọng thương"]],["press","Truyền thông",["Kiểm soát chặt","Tự do có giới hạn","Tự do báo chí"]]];
+  html+='<div class="section"><h3>Luật và chính sách quốc gia</h3><p>Mỗi thay đổi chính sách tiêu tốn ảnh hưởng và có thể tác động đến kinh tế, nhân lực hoặc ổn định.</p>'+choices.map(x=>'<div class="field"><label>'+x[1]+'</label><select data-law="'+x[0]+'">'+x[2].map(v=>'<option '+(game.laws[x[0]]===v?"selected":"")+'>'+v+'</option>').join("")+'</select></div>').join("")+'<div class="button-row"><button class="primary" data-action="apply-laws">Áp dụng chính sách</button></div></div>';
+ }
+ if(game.activeTab==="buildings"){
+  html+='<div class="section"><h3>Đầu tư và công trình</h3><p>'+(p?"Tỉnh đang chọn: "+esc(p.name):"Chọn tỉnh người chơi đang kiểm soát trên bản đồ để xây công trình.")+'</p>';
+  const blds=[["factory","Nhà máy","Tăng công nghiệp và nguồn thu",75],["fort","Công sự","Tăng phòng thủ tỉnh",55],["port","Cảng biển","Tăng thương mại và năng lực hải quân",80],["university","Đại học","Tăng nghiên cứu",90],["conscription","Trung tâm tuyển quân","Tăng nhân lực",70],["hospital","Bệnh viện","Giảm tổn thất, tăng ổn định",65]];
+  html+='<div class="list">'+blds.map(b=>'<div class="list-item"><div class="row"><strong>'+b[1]+'</strong><span class="pill">'+b[3]+' vàng</span></div><small>'+b[2]+' · Cấp hiện tại '+(p&&p.buildings?fmt(p.buildings[b[0]]||0):fmt(game.buildings[b[0]]||0))+'</small><div class="button-row"><button data-action="build" data-building="'+b[0]+'" '+(!p||p.owner!==game.playerId?"disabled":"")+'>Xây / nâng cấp</button></div></div>').join("")+'</div></div>';
+ }
+ if(game.activeTab==="province"){
+  html+='<div class="section"><h3>Tỉnh đang chọn</h3>'+(p?'<div class="row"><strong>'+esc(p.name)+'</strong><span class="pill '+(p.owner===game.playerId?"good":"bad")+'">'+(p.owner===game.playerId?"Kiểm soát":"Không kiểm soát")+'</span></div><div class="row"><span>Quốc gia gốc</span><b>'+esc(getCountry(p.countryId)?.nameVi||"")+'</b></div><div class="row"><span>Dân số mô phỏng</span><b>'+fmt(p.population)+'</b></div><div class="row"><span>Công nghiệp</span><b>'+p.industry+'</b></div><div class="row"><span>Phòng thủ</span><b>'+p.defense+'</b></div><div class="row"><span>Tài nguyên</span><b>'+esc(p.resources)+'</b></div><div class="row"><span>Quân đồn trú</span><b>'+fmt(p.army)+'</b></div><div class="button-row"><button data-action="develop-province" '+(p.owner!==game.playerId?"disabled":"")+'>Phát triển · 45 vàng</button><button data-action="fortify-province" '+(p.owner!==game.playerId?"disabled":"")+'>Gia cố · 35 vàng</button></div>':'<p>Nhấp vào một vùng cấp 1 trên bản đồ để xem dân số, công nghiệp, phòng thủ và tài nguyên. Bản đồ tỉnh tải theo từng quốc gia khi nguồn dữ liệu có hỗ trợ.</p>')+'</div>';
+  html+='<div class="section"><h3>Quản lý lãnh thổ</h3><div class="row"><span>Tỉnh đã tải trong chiến dịch</span><b>'+Object.keys(game.provinces).length+'</b></div><div class="row"><span>Tỉnh đang kiểm soát</span><b>'+playerProvinceCount()+'</b></div><p>Đường biên cấp 1 lấy từ geoBoundaries. Mức dân số, công nghiệp, tài nguyên, phòng thủ và quân đồn trú hiện là tham số trò chơi được khởi tạo, không phải số liệu thống kê chính thức.</p></div>';
+ }
+ if(game.activeTab==="war"){
+  const wars=game.wars.filter(w=>w.attacker===game.playerId||w.target===game.playerId||w.attacker===game.playerId);
+  html+='<div class="section"><h3>Tình trạng chiến tranh</h3><div class="row"><span>Số cuộc chiến</span><b>'+game.wars.length+'</b></div><div class="list">'+(game.wars.length?game.wars.map(w=>{const foe=getCountry(w.target===game.playerId?w.attacker:w.target);return '<div class="list-item"><div class="row"><strong>'+esc(foe?foe.nameVi:"Đối thủ")+'</strong><span class="pill bad">Đang chiến tranh</span></div><div class="row"><small>Tiến độ chiến tranh</small><b>'+w.progress+'%</b></div><div class="progress"><i style="width:'+w.progress+'%"></i></div><button data-action="peace" data-target="'+(foe?foe.id:"")+'">Đề nghị hòa bình</button></div>';}).join(""):'<p>Quốc gia hiện không tham chiến.</p>')+'</div></div>';
+  html+='<div class="section"><h3>Chiến dịch quân sự</h3><p>'+(p?"Tỉnh mục tiêu: "+esc(p.name):"Chọn một tỉnh thuộc đối phương sau khi tải bản đồ tỉnh của nước đó.")+'</p><div class="button-row"><button class="danger" data-action="attack-province" '+(!p||p.owner===game.playerId||!atWar(p.owner)?"disabled":"")+'>Tấn công tỉnh đã chọn</button><button data-action="mobilize">Tổng động viên</button></div><p class="info-note">Trận đánh hiện dùng mô hình tính toán trong game. Mô phỏng chiến trường cấp chiến thuật, chiến dịch liên quân, hải chiến và không chiến sẽ tiếp tục được mở rộng.</p></div>';
+  html+='<div class="section"><h3>Điều khoản hòa ước</h3><p>Khi đối thủ ở trạng thái chiến tranh, có thể yêu cầu bồi thường, nhượng tỉnh đã chiếm hoặc chấm dứt chiến sự.</p><div class="button-row"><button data-action="peace" data-target="'+(game.wars[0]?game.wars[0].target:"")+'" '+(!game.wars.length?"disabled":"")+'>Mở đàm phán</button></div></div>';
+ }
+ if(game.activeTab==="market"){
+  html+='<div class="section"><h3>Chỉ số tài chính · mô phỏng</h3><div class="row"><span>Chỉ số rủi ro địa chính trị</span><b>'+game.market.risk+'/100</b></div><div class="progress"><i style="width:'+game.market.risk+'%;background:'+(game.market.risk>60?"#c76c61":"#c5a45f")+'"></i></div><p>Giá dưới đây là giá mô phỏng nội bộ của chiến dịch, không phải báo giá trực tiếp và không dùng để giao dịch tiền thật.</p>'+game.market.assets.map(a=>'<div class="quote"><div>'+esc(a.name)+'<small>'+esc(a.unit)+'</small></div><div style="text-align:right"><b>'+fmt(a.price)+'</b><small class="'+(a.price>=a.base?"positive":"negative")+'">'+(a.price>=a.base?"+":"")+((a.price/a.base-1)*100).toFixed(2)+'%</small></div></div>').join("")+'</div>';
+  html+='<div class="section"><h3>Sự kiện địa chính trị</h3><div class="button-row"><button class="danger" data-action="event-war">Chiến tranh khu vực</button><button data-action="event-election">Bầu cử bất ổn</button></div><div class="button-row"><button data-action="event-sanction">Trừng phạt</button><button class="good" data-action="event-calm">Hạ nhiệt</button></div><div class="divider"></div><div class="event-log">'+(game.market.events.length?game.market.events.map(x=>"<div>"+esc(x)+"</div>").join(""):"Chưa có biến cố trong chiến dịch.")+'</div><p class="info-note">Tác động giá hiện được mô phỏng theo nhóm ngành và mức độ sự kiện. Tích hợp dữ liệu thị trường thật và phân loại tin tức tự động chưa được bật.</p></div>';
+ }
+ $("panel-content").innerHTML=html;
+}
+function calculateIncome(){const c=player();return Math.max(5,Math.round(18+c.industry*.34+c.population/100000000*4+playerProvinceCount()*3+(game.tech.industry*3)+(game.tax-18)*1.2));}
+function calculateExpenses(){return Math.round((cArmy()+playerProvinceCount()*2)*(game.armyMaintenance/100)*.12+game.researchFunding*.45+6);}
+function cArmy(){return player()?player().army:0;}
+function atWar(id){return game.wars.some(w=>(w.attacker===game.playerId&&w.target===numericId(id))||(w.target===game.playerId&&w.attacker===numericId(id)));}
+function isHostile(id){return atWar(id);}
+function endTurn(){
+ const income=calculateIncome(),expenses=calculateExpenses();game.treasury+=income-expenses;game.research+=Math.max(1,Math.round(game.researchFunding/4));game.manpower+=Math.max(1,Math.round(4+playerProvinceCount()*.6));game.food=Math.max(0,game.food+Math.round(3+playerProvinceCount()*.35)-Math.round(playerArmy()/9000));
+ const stabilityShift=game.tax>30?-2:game.tax<12?1:0;game.stability=clamp(game.stability+stabilityShift+(game.buildings.hospital?1:0),0,100);
+ const c=player();c.treasury=game.treasury;c.stability=game.stability;c.manpower=game.manpower;c.army=Math.max(0,c.army);
+ game.wars.forEach(w=>{w.progress=clamp(w.progress+Math.round(Math.random()*5+1),0,100);if(w.progress>70&&Math.random()<.12){w.progress=100;addLog("Lợi thế chiến trường nghiêng về "+getCountry(w.target)?.nameVi+".");}});
+ game.market.assets.forEach(a=>{const daily=(Math.random()-.48)*(game.market.risk/950+.002);a.price=Math.max(a.base*.35,a.price*(1+daily));});
+ game.turn++;game.year+=1;
+ addLog("Kết thúc lượt. Thu "+income+", chi "+expenses+"; nhân lực và nghiên cứu được bổ sung.");
+ if(game.stability<25)addLog("Cảnh báo: bất ổn xã hội cao, nguy cơ khủng hoảng chính trị.");
+ saveGame(false);updateHeader();renderPanel();refreshMapColors();notify("Đã chuyển sang lượt "+game.turn+".");
+}
+function action(actionName,button){
+ const p=selectedProvince(),c=player(),target=selectedCountry(),targetId=game.selectedCountryId;
+ if(actionName==="save"){saveGame(true);return;}
+ if(actionName==="end-turn"){endTurn();return;}
+ if(actionName==="new-game"){$("new-game-modal").classList.add("open");return;}
+ if(actionName==="close-new-game"){$("new-game-modal").classList.remove("open");return;}
+ if(actionName==="start-new-game"){resetGame(game.selectedCountryId,$("scenario-select").value);return;}
+ if(actionName==="zoom-in"){d3.select("#world-map").transition().call(zoomBehavior.scaleBy,1.4);return;}
+ if(actionName==="zoom-out"){d3.select("#world-map").transition().call(zoomBehavior.scaleBy,.72);return;}
+ if(actionName==="zoom-reset"){d3.select("#world-map").transition().call(zoomBehavior.transform,d3.zoomIdentity);return;}
+ if(actionName==="open-diplomacy"){setTab("diplomacy");return;}
+ if(actionName==="open-province"){setTab("province");return;}
+ if(actionName==="take-loan"){game.treasury+=100;game.debt+=100;addLog("Chính phủ vay 100 vàng.");notify("Đã nhận khoản vay.");}
+ else if(actionName==="repay-loan"){if(game.treasury<50||game.debt<1)return notify("Không đủ ngân khố hoặc không có nợ.");const amount=Math.min(50,game.debt);game.treasury-=amount;game.debt-=amount;addLog("Đã trả "+amount+" vàng nợ công.");}
+ else if(actionName==="invest-economy"){if(game.treasury<75)return notify("Cần 75 vàng.");game.treasury-=75;c.industry=clamp(c.industry+6,0,100);game.research+=3;addLog("Đầu tư công nghiệp và nghiên cứu.");}
+ else if(actionName==="recruit-army"){if(game.treasury<55||game.manpower<5)return notify("Không đủ ngân khố hoặc nhân lực.");game.treasury-=55;game.manpower-=5;c.army+=5000;addLog("Tuyển thêm 5.000 quân vào lực lượng dự bị.");}
+ else if(actionName==="train-general"){if(game.treasury<45||game.influence<10)return notify("Cần 45 vàng và 10 ảnh hưởng.");game.treasury-=45;game.influence-=10;c.army+=500;addLog("Bổ nhiệm tướng lĩnh và lập bộ chỉ huy mới.");}
+ else if(actionName==="recruit-province"){if(!p||p.owner!==game.playerId)return;if(game.treasury<35||game.manpower<2)return notify("Cần 35 vàng và 2 nhân lực.");game.treasury-=35;game.manpower-=2;p.army+=2500;addLog("Bổ sung quân tại "+p.name+".");}
+ else if(actionName==="move-mode"){if(!p||p.owner!==game.playerId)return;moveMode=true;notify("Chế độ di chuyển: chọn tỉnh khác trên cùng lớp bản đồ để điều quân.");}
+ else if(actionName==="research"){const key=button.dataset.tech;if(game.research<12)return notify("Không đủ điểm nghiên cứu.");game.research-=12;game.tech[key]=(game.tech[key]||0)+1;addLog("Nâng cấp công nghệ "+key+" lên cấp "+game.tech[key]+".");}
+ else if(actionName==="improve-relations"){if(targetId===game.playerId)return;if(game.influence<8)return notify("Cần 8 điểm ảnh hưởng.");game.influence-=8;target.relations=clamp(target.relations+12+(game.tech.diplomacy||0),-100,100);addLog("Cải thiện quan hệ với "+target.nameVi+".");}
+ else if(actionName==="trade-pact"||actionName==="alliance"||actionName==="nap"){
+  if(targetId===game.playerId)return;if(atWar(targetId))return notify("Không thể ký hiệp ước khi đang chiến tranh.");
+  if(game.influence<15)return notify("Cần 15 điểm ảnh hưởng.");
+  game.influence-=15;const type=actionName==="alliance"?"alliance":actionName==="nap"?"nap":"trade";const label=type==="alliance"?"Liên minh":type==="nap"?"Không xâm lược":"Hiệp định thương mại";
+  if(!game.pacts.some(x=>x.a===game.playerId&&x.b===targetId&&x.type===type))game.pacts.push({a:game.playerId,b:targetId,type,label});
+  target.relations=clamp(target.relations+14,-100,100);addLog("Ký kết "+label+" với "+target.nameVi+".");
+ }
+ else if(actionName==="declare-war"){if(targetId===game.playerId||atWar(targetId))return;if(game.influence<10)return notify("Cần 10 điểm ảnh hưởng để tuyên chiến.");game.influence-=10;game.wars.push({attacker:game.playerId,target:targetId,progress:0,started:game.year});target.relations=-100;game.stability=Math.max(0,game.stability-4);addLog("Tuyên chiến với "+target.nameVi+".");triggerMarketEvent("war","Chiến tranh với "+target.nameVi);}
+ else if(actionName==="attack-province"){if(!p||p.owner===game.playerId)return;if(!atWar(p.owner))return notify("Cần tuyên chiến trước khi tấn công.");const attackPower=playerArmy()/Math.max(1,game.wars.length)+Math.random()*35000+game.tech.infantry*5000+game.tech.artillery*4000;const defense=p.army*(1+p.defense/100+p.fort*.12)*(0.7+Math.random()*.7);if(attackPower>defense){p.owner=game.playerId;p.army=Math.max(500,Math.round(attackPower*.08));const w=game.wars.find(x=>x.target===p.countryId||x.attacker===p.countryId);if(w)w.progress=clamp(w.progress+10,0,100);addLog("Chiếm được "+p.name+".");notify("Chiến thắng: đã chiếm tỉnh.");}else{p.army=Math.max(300,Math.round(p.army*.72));game.stability=Math.max(0,game.stability-1);addLog("Tấn công "+p.name+" thất bại; quân phòng thủ vẫn giữ vị trí.");notify("Cuộc tấn công thất bại.");}}
+ else if(actionName==="mobilize"){if(game.treasury<60||game.food<10)return notify("Không đủ vàng hoặc lương thực.");game.treasury-=60;game.food-=10;game.manpower+=35;game.stability=Math.max(0,game.stability-3);addLog("Ban bố lệnh tổng động viên.");}
+ else if(actionName==="peace"){const opponent=button.dataset.target||((game.wars[0]||{}).target);const w=game.wars.find(x=>x.target===opponent||x.attacker===opponent);if(!w)return notify("Không tìm thấy cuộc chiến cần đàm phán.");if(w.progress<25)return notify("Chưa có đủ lợi thế để áp đặt điều khoản hòa ước.");if(w.attacker===game.playerId&&w.progress>=40){game.treasury+=Math.round(w.progress*2);addLog("Ký hòa ước với "+getCountry(opponent)?.nameVi+"; nhận bồi thường chiến tranh.");}else{addLog("Ký thỏa thuận ngừng bắn với "+getCountry(opponent)?.nameVi+".");}game.wars=game.wars.filter(x=>x!==w);game.stability=clamp(game.stability+3,0,100);}
+ else if(actionName==="change-government"){const options=["Cộng hòa","Quân chủ lập hiến","Quân chủ tập quyền","Chính phủ liên hiệp","Chính quyền quân sự"];const idx=(options.indexOf(c.government)+1)%options.length;c.government=options[idx];game.stability=Math.max(0,game.stability-5);addLog("Chuyển đổi chính thể: "+c.government+".");}
+ else if(actionName==="election"){game.stability=clamp(game.stability+(Math.random()>.35?5:-4),0,100);c.unrest=clamp(c.unrest+(Math.random()>.5?-3:2),0,100);triggerMarketEvent("election","Bầu cử trong nước tạo biến động chính sách");addLog("Tổ chức bầu cử và cập nhật nội các.");}
+ else if(actionName.startsWith("advisor-")){if(game.influence<20)return notify("Cần 20 điểm ảnh hưởng.");game.influence-=20;const name=actionName.slice(8);game.buildings["advisor_"+name]=1;addLog("Bổ nhiệm cố vấn "+name+".");}
+ else if(actionName==="apply-laws"){document.querySelectorAll("[data-law]").forEach(el=>game.laws[el.dataset.law]=el.value);game.influence=Math.max(0,game.influence-8);game.stability=clamp(game.stability+(game.laws.press==="Kiểm soát chặt"?-2:1),0,100);addLog("Thông qua gói luật và chính sách mới.");}
+ else if(actionName==="build"){const key=button.dataset.building;if(!p||p.owner!==game.playerId)return;if(!p.buildings)p.buildings={};const costs={factory:75,fort:55,port:80,university:90,conscription:70,hospital:65};const cost=costs[key]||60;if(game.treasury<cost)return notify("Không đủ ngân khố.");game.treasury-=cost;p.buildings[key]=(p.buildings[key]||0)+1;if(key==="fort"){p.fort++;p.defense=clamp(p.defense+8,0,100);}if(key==="factory"){p.industry=clamp(p.industry+7,0,100);}if(key==="university")game.research+=4;addLog("Xây dựng "+key+" tại "+p.name+".");}
+ else if(actionName==="develop-province"){if(!p||p.owner!==game.playerId)return;if(game.treasury<45)return notify("Cần 45 vàng.");game.treasury-=45;p.industry=clamp(p.industry+5,0,100);p.population=Math.round(p.population*1.02);addLog("Phát triển tỉnh "+p.name+".");}
+ else if(actionName==="fortify-province"){if(!p||p.owner!==game.playerId)return;if(game.treasury<35)return notify("Cần 35 vàng.");game.treasury-=35;p.fort++;p.defense=clamp(p.defense+10,0,100);addLog("Gia cố phòng thủ tại "+p.name+".");}
+ else if(actionName==="event-war"){triggerMarketEvent("war","Chiến tranh khu vực");}
+ else if(actionName==="event-election"){triggerMarketEvent("election","Bầu cử gây bất định chính sách");}
+ else if(actionName==="event-sanction"){triggerMarketEvent("sanction","Trừng phạt thương mại và gián đoạn chuỗi cung ứng");}
+ else if(actionName==="event-calm"){triggerMarketEvent("calm","Căng thẳng địa chính trị hạ nhiệt");}
+ else return;
+ saveGame(false);updateHeader();renderPanel();refreshMapColors();
+}
+function moveArmyTo(key){
+ const destination=province(key),source=selectedProvince();
+ if(!source||!destination||source.owner!==game.playerId||destination.owner!==game.playerId){moveMode=false;return notify("Chỉ di chuyển quân giữa hai tỉnh đang kiểm soát.");}
+ if(source.key===destination.key){moveMode=false;return;}
+ const dist=Math.hypot((source.cx||0)-(destination.cx||0),(source.cy||0)-(destination.cy||0));
+ if(dist>150){moveMode=false;return notify("Tỉnh đích quá xa tuyến hành quân mô phỏng.");}
+ const units=Math.floor(source.army*.6);if(units<1)return notify("Không có quân khả dụng.");
+ source.army-=units;destination.army+=units;moveMode=false;game.selectedProvinceKey=key;addLog("Điều "+fmt(units)+" quân từ "+source.name+" tới "+destination.name+".");saveGame(false);renderPanel();renderProvinceLayer();notify("Đã ra lệnh di chuyển quân.");
+}
+function triggerMarketEvent(type,label){
+ const changes={war:{"Năng lượng":.14,"Quốc phòng":.19,"Vận tải":-.16,"VN-Index (mô phỏng)":-.045,"S&P 500 (mô phỏng)":-.05,"NASDAQ (mô phỏng)":-.065,"Bitcoin (mô phỏng)":-.035,"Ngân hàng":-.035},election:{"VN-Index (mô phỏng)":-.028,"S&P 500 (mô phỏng)":-.02,"NASDAQ (mô phỏng)":-.018,"Ngân hàng":-.04,"Quốc phòng":.025},sanction:{"Năng lượng":.08,"Vận tải":-.14,"NASDAQ (mô phỏng)":-.045,"VN-Index (mô phỏng)":-.025,"Ngân hàng":-.03},calm:{"Năng lượng":-.07,"Quốc phòng":-.11,"Vận tải":.12,"VN-Index (mô phỏng)":.04,"S&P 500 (mô phỏng)":.045,"NASDAQ (mô phỏng)":.05,"Bitcoin (mô phỏng)":.025,"Ngân hàng":.035}};
+ const map=changes[type]||{};game.market.risk=clamp(game.market.risk+(type==="calm"?-22:type==="war"?30:type==="sanction"?23:14),5,100);
+ game.market.assets.forEach(a=>{const v=map[a.name.replace(" (mô phỏng)","")]||map[a.name]||0;a.price=Math.max(a.base*.25,a.price*(1+v));});
+ game.market.events.unshift("Năm "+game.year+" · "+label);game.market.events=game.market.events.slice(0,12);
+ addLog("Sự kiện địa chính trị: "+label+".");notify("Đã cập nhật thị trường mô phỏng theo biến cố.");
+}
+function setTab(tab){game.activeTab=tab;renderPanel();}
+document.querySelectorAll(".tab").forEach(el=>el.addEventListener("click",()=>setTab(el.dataset.tab)));
+document.addEventListener("click",event=>{const btn=event.target.closest("[data-action]");if(btn)action(btn.dataset.action,btn);});
+document.addEventListener("input",event=>{const el=event.target;if(!el.dataset.slider)return;game[el.dataset.slider]=Number(el.value);if(el.dataset.slider==="tax")game.tax=Number(el.value);if(el.dataset.slider==="armyMaintenance")game.armyMaintenance=Number(el.value);if(el.dataset.slider==="researchFunding")game.researchFunding=Number(el.value);renderPanel();});
+$("map-mode").addEventListener("change",e=>{game.mapMode=e.target.value;refreshMapColors();});
+async function init(){
+ loadSave();
+ try{
+  if(typeof d3==="undefined"||typeof topojson==="undefined")throw new Error("Không tải được thư viện bản đồ.");
+  const world=await d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json");
+  features=topojson.feature(world,world.objects.countries).features;
+  if(!features.length)throw new Error("Bộ dữ liệu bản đồ trống.");
+  features.forEach(f=>{const id=numericId(f.id);if(!game.countries[id])game.countries[id]=makeCountry(f);});
+  if(!game.countries[game.playerId]){const v=features.find(f=>String(f.id)==="704")||features[0];game.playerId=numericId(v.id);game.selectedCountryId=game.playerId;game.treasury=420;game.manpower=180;}
+  if(!game.countries[game.selectedCountryId])game.selectedCountryId=game.playerId;
+  drawWorld();updateHeader();renderPanel();
+  addLog("Bản đồ thế giới đã sẵn sàng. Hãy chọn quốc gia và bắt đầu điều hành.");
+  saveGame(false);
+ }catch(error){
+  $("map-loading").textContent="Không tải được bản đồ địa lý. Kiểm tra kết nối mạng rồi tải lại trang.";
+  $("map-status").textContent="Lỗi tải dữ liệu bản đồ: "+error.message;
+  console.error(error);
+ }
+}
+init();
+})();
 </script>
+</body>
+</html>
