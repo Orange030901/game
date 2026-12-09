@@ -196,7 +196,8 @@ function drawWorld(){
  function updateCountryLabels(scale){
   const minArea=scale>=4?55:scale>=2.2?160:scale>=1.35?360:720;
   const visible=features.filter(f=>pathGen.area(f)>minArea||numericId(f.id)===game.selectedCountryId);
-  labelLayer.selectAll("text.country-label").data(visible,d=>numericId(d.id)).join("text").attr("class",f=>"country-label"+(numericId(f.id)===game.selectedCountryId?" selected-label":"")).attr("transform",f=>"translate("+projection(d3.geoCentroid(f))+")").text(f=>{const c=getCountry(f.id);return c?c.nameVi:f.properties.name;}).append("title").text(f=>{const c=getCountry(f.id);return c?c.nameVi:f.properties.name;});
+  const labels=labelLayer.selectAll("text.country-label").data(visible,d=>numericId(d.id)).join("text").attr("class",f=>"country-label"+(numericId(f.id)===game.selectedCountryId?" selected-label":"")).attr("transform",f=>"translate("+projection(d3.geoCentroid(f))+")").text(f=>{const c=getCountry(f.id);return c?c.nameVi:f.properties.name;});
+  labels.selectAll("title").data(f=>[f]).join("title").text(f=>{const c=getCountry(f.id);return c?c.nameVi:f.properties.name;});
  }
  updateCountryLabels(1);
  zoomBehavior=d3.zoom().scaleExtent([1,12]).on("zoom",event=>{viewport.attr("transform",event.transform);updateCountryLabels(event.transform.k);});
