@@ -1,18 +1,44 @@
 # Đế Chế — Grand Strategy
 
-Game chiến lược nguyên bản, chạy tĩnh trên GitHub Pages.
+Game chiến lược theo lượt, chạy trên GitHub Pages. Đây là dự án độc lập lấy cảm hứng từ thể loại grand strategy; không dùng lại mã nguồn, hình ảnh hoặc tài sản độc quyền của Age of History 3.
 
 ## Chạy game
-- GitHub repository: https://github.com/Orange030901/game
+
+- Repository: https://github.com/Orange030901/game
 - Mở **Settings → Pages**.
-- Chọn **Deploy from a branch**, branch **main**, folder **/(root)**, Save.
-- Sau khi Pages hoàn tất, địa chỉ dự kiến: https://orange030901.github.io/game/
+- Chọn **Deploy from a branch**, branch **main**, folder **/(root)**, rồi Save.
+- URL dự kiến: https://orange030901.github.io/game/
 
-## Bản hiện tại
-- Chơi đơn: bản đồ 32 tỉnh, tuyển quân, phát triển, công sự, tấn công, kết thúc lượt.
-- Tự lưu tiến trình trên trình duyệt.
-- Mô phỏng thị trường VN-Index, S&P 500, NASDAQ, Bitcoin và các nhóm ngành.
-- Sự kiện chiến tranh, bầu cử, trừng phạt thương mại làm thay đổi chỉ số mô phỏng.
+## Bản đồ
 
-## Lưu ý quan trọng
-Giá hiện tại là **chỉ số mô phỏng**, không phải báo giá chứng khoán/crypto trực tiếp. Multiplayer, đăng nhập, dữ liệu giá thật, giao dịch tài sản ảo và đồng bộ trạng thái trận đấu là các phần cần triển khai tiếp. Không có giao dịch tiền thật.
+- Bản đồ chính trị thế giới dạng vector SVG, lấy hình học quốc gia từ Natural Earth qua gói world-atlas.
+- Có thể chọn quốc gia, phóng to/thu nhỏ, kéo bản đồ và chuyển chế độ chính trị / kinh tế / dân số / quân đội / ổn định.
+- Khi chọn quốc gia, game tải ranh giới hành chính cấp 1 từ geoBoundaries theo yêu cầu, thay vì tải toàn bộ dữ liệu tỉnh thế giới cùng lúc.
+- Năm dữ liệu ranh giới được lấy từ metadata của nguồn và hiển thị trên màn hình. Năm dữ liệu, cách chia đơn vị hành chính và giấy phép thay đổi theo từng nước.
+- Ví dụ: lớp geoBoundaries VNM/ADM1 hiện được trả về với dữ liệu gốc năm 2008 và 64 đơn vị; nó không đại diện cho cơ cấu 34 tỉnh/thành có hiệu lực từ 01/07/2025. Bản đồ quốc gia vẫn hiển thị, nhưng lớp tỉnh này cần được thay bằng dữ liệu 2025 đã kiểm tra giấy phép trước khi dùng như địa giới hiện hành.
+
+## Hệ thống đang có
+
+- **Kinh tế:** ngân khố, thuế, vay/trả nợ, duy trì quân đội, ngân sách nghiên cứu và đầu tư.
+- **Quân đội:** nhân lực, lục quân, quân đồn trú tại tỉnh, tuyển quân, tướng và di chuyển quân giữa tỉnh đã tải.
+- **Công nghệ:** các nhánh công nghiệp, hậu cần, bộ binh, pháo binh, hàng không, hải quân, y tế và ngoại giao.
+- **Ngoại giao:** quan hệ, cải thiện quan hệ, hiệp định thương mại, liên minh, không xâm lược và tuyên chiến.
+- **Chính phủ:** ổn định, thay đổi chính thể, bầu cử và cố vấn.
+- **Luật & chính sách:** thuế, nghĩa vụ quân sự, thương mại và truyền thông.
+- **Công trình:** nhà máy, công sự, cảng, đại học, trung tâm tuyển quân và bệnh viện.
+- **Tỉnh:** dân số, công nghiệp, tài nguyên, phòng thủ, quân đồn trú và xây dựng.
+- **Chiến tranh & hòa ước:** tiến độ chiến tranh, tấn công tỉnh và đàm phán.
+- **Thị trường:** VN-Index, S&P 500, NASDAQ, Bitcoin và các nhóm ngành mô phỏng; chiến tranh, bầu cử, trừng phạt và hạ nhiệt ảnh hưởng đến chỉ số theo quy tắc trong game.
+- **Lưu game:** tự lưu trong localStorage của trình duyệt.
+
+## Giới hạn cần biết
+
+- Các con số dân số, GDP, quân lực, tài nguyên và tình hình kinh tế khởi tạo hiện là **tham số cân bằng trong game**, không phải dữ liệu thống kê chính thức.
+- Giá cổ phiếu và crypto hiện là **giá mô phỏng**, không phải báo giá trực tiếp. Sự kiện địa chính trị hiện là sự kiện trong game, chưa tự động đọc tin tức thật.
+- Ranh giới cấp 1 chỉ xuất hiện khi nguồn cung cấp dữ liệu cho quốc gia được chọn. Chất lượng, năm dữ liệu và giấy phép từng lớp khác nhau; app hiển thị năm metadata khi tải được.
+- Chưa có multiplayer đồng bộ máy chủ, tài khoản, AI chiến lược hoàn chỉnh, bản đồ lịch sử theo từng năm, hải chiến/không chiến chi tiết hoặc giao dịch tài sản thật.
+- Các thư viện bản đồ và bộ dữ liệu được tải từ CDN; game cần kết nối internet để tải bản đồ.
+
+## Nguồn tham khảo
+
+Xem [SOURCES.md](./SOURCES.md) để biết tutorial gameplay, tài liệu kỹ thuật, dữ liệu bản đồ và ghi chú giấy phép.
