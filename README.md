@@ -30,6 +30,7 @@ Game chiến lược theo lượt, chạy trên GitHub Pages. Đây là dự án
 - **Chiến tranh & hòa ước:** tiến độ chiến tranh, tấn công tỉnh và đàm phán.
 - **Thị trường mô phỏng:** 10 nhóm tài sản lấy cảm hứng từ VN-Index, S&P 500, NASDAQ, Bitcoin, năng lượng, quốc phòng, vận tải, ngân hàng, lương thực và kim loại quý. Có tâm lý thị trường, rủi ro địa chính trị, chu kỳ kinh tế, biến động từng lượt và đồ thị lịch sử nội bộ. Chiến tranh, bầu cử, cấm vận, hòa bình, bùng nổ và khủng hoảng tạo tác động khác nhau; cú sốc giảm dần qua các lượt.
 - **Lưu game:** tự lưu trong localStorage của trình duyệt.
+- **Giftcode:** có hộp nhập mã quà tặng trong thanh trên; mỗi mã được giới hạn một lần trên trình duyệt hiện tại và phần thưởng được cộng vào các tài nguyên số của chiến dịch.
 - **Điện thoại:** bố cục một cột, bản đồ co theo chiều cao màn hình, thanh tab cuộn ngang, nút điều khiển lớn hơn để chạm và hỗ trợ thao tác kéo/phóng to bằng cảm ứng. Bảng thông tin nằm dưới bản đồ để tránh che khuất vùng chơi.
 
 ## Giới hạn cần biết
