@@ -28,13 +28,13 @@ Game chiến lược theo lượt, chạy trên GitHub Pages. Đây là dự án
 - **Công trình:** nhà máy, công sự, cảng, đại học, trung tâm tuyển quân và bệnh viện.
 - **Tỉnh:** dân số, công nghiệp, tài nguyên, phòng thủ, quân đồn trú và xây dựng.
 - **Chiến tranh & hòa ước:** tiến độ chiến tranh, tấn công tỉnh và đàm phán.
-- **Thị trường:** VN-Index, S&P 500, NASDAQ, Bitcoin và các nhóm ngành mô phỏng; chiến tranh, bầu cử, trừng phạt và hạ nhiệt ảnh hưởng đến chỉ số theo quy tắc trong game.
+- **Thị trường mô phỏng:** 10 nhóm tài sản lấy cảm hứng từ VN-Index, S&P 500, NASDAQ, Bitcoin, năng lượng, quốc phòng, vận tải, ngân hàng, lương thực và kim loại quý. Có tâm lý thị trường, rủi ro địa chính trị, chu kỳ kinh tế, biến động từng lượt và đồ thị lịch sử nội bộ. Chiến tranh, bầu cử, cấm vận, hòa bình, bùng nổ và khủng hoảng tạo tác động khác nhau; cú sốc giảm dần qua các lượt.
 - **Lưu game:** tự lưu trong localStorage của trình duyệt.
 
 ## Giới hạn cần biết
 
 - Các con số dân số, GDP, quân lực, tài nguyên và tình hình kinh tế khởi tạo hiện là **tham số cân bằng trong game**, không phải dữ liệu thống kê chính thức.
-- Giá cổ phiếu và crypto hiện là **giá mô phỏng**, không phải báo giá trực tiếp. Sự kiện địa chính trị hiện là sự kiện trong game, chưa tự động đọc tin tức thật.
+- Thị trường dùng **luật mô phỏng riêng của game**. Tên VN-Index, S&P 500, NASDAQ và Bitcoin chỉ là tham chiếu về loại tài sản; giá và biến động không bám theo thị trường hiện tại, không cần API báo giá, và không tự động đọc tin tức thật.
 - Ranh giới cấp 1 chỉ xuất hiện khi nguồn cung cấp dữ liệu cho quốc gia được chọn. Chất lượng, năm dữ liệu và giấy phép từng lớp khác nhau; app hiển thị năm metadata khi tải được.
 - Chưa có multiplayer đồng bộ máy chủ, tài khoản, AI chiến lược hoàn chỉnh, bản đồ lịch sử theo từng năm, hải chiến/không chiến chi tiết hoặc giao dịch tài sản thật.
 - Các thư viện bản đồ và bộ dữ liệu được tải từ CDN; game cần kết nối internet để tải bản đồ.
