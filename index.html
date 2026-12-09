@@ -102,7 +102,7 @@ const game={
  tech:{industry:0,logistics:0,infantry:0,artillery:0,aviation:0,naval:0,medicine:0,diplomacy:0},
  buildings:{administration:0,factory:0,fort:0,port:0,conscription:0,university:0,hospital:0},
  laws:{conscription:"Cân bằng",tax:"Thuế vừa phải",trade:"Tự do thương mại",press:"Tự do có giới hạn"},
- market:{risk:18,events:[],assets:[{name:"VN-Index (mô phỏng)",price:1280,base:1280,unit:"điểm"},{name:"S&P 500 (mô phỏng)",price:5200,base:5200,unit:"điểm"},{name:"NASDAQ (mô phỏng)",price:18400,base:18400,unit:"điểm"},{name:"Bitcoin (mô phỏng)",price:68000,base:68000,unit:"USD"},{name:"Năng lượng",price:100,base:100,unit:"chỉ số"},{name:"Quốc phòng",price:100,base:100,unit:"chỉ số"},{name:"Vận tải",price:100,base:100,unit:"chỉ số"},{name:"Ngân hàng",price:100,base:100,unit:"chỉ số"}]},
+ market:{risk:18,sentiment:56,cycle:"Tăng trưởng",events:[],assets:[]},
  settings:{showProvinces:true}
 };
 let features=[],projection=null,pathGen=null,zoomBehavior=null,loadedProvinceCountry=null,activeProvinceFeatures=[],activeBoundaryYear=null,provinceMetaCache={},mapReady=false,moveMode=false,toastTimer=null;
@@ -129,7 +129,43 @@ function modeColor(id){
 function notify(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600);}
 function addLog(message){game.log.unshift("Năm "+game.year+" · "+message);game.log=game.log.slice(0,28);}
 function saveGame(show){try{localStorage.setItem("deche-grand-strategy-v2",JSON.stringify(game));if(show)notify("Đã lưu chiến dịch trên trình duyệt này.");}catch(e){notify("Không lưu được: bộ nhớ trình duyệt có thể đã đầy.");}}
-function loadSave(){try{const old=JSON.parse(localStorage.getItem("deche-grand-strategy-v2")||"null");if(old&&old.version===2&&old.countries&&old.market){Object.assign(game,old);}}catch(e){}}
+
+const marketCatalog=[
+ {key:"vn",name:"Cổ phiếu Việt Nam",ref:"VN-Index",group:"Thị trường nội địa",unit:"điểm",base:1280,volatility:.018,drift:.0007},
+ {key:"world",name:"Cổ phiếu toàn cầu",ref:"S&P 500",group:"Thị trường quốc tế",unit:"điểm",base:5200,volatility:.014,drift:.0006},
+ {key:"tech",name:"Cổ phiếu công nghệ",ref:"NASDAQ",group:"Công nghệ",unit:"điểm",base:18400,volatility:.023,drift:.0008},
+ {key:"crypto",name:"Tài sản số",ref:"Bitcoin",group:"Tiền kỹ thuật số",unit:"đơn vị",base:68000,volatility:.035,drift:.0009},
+ {key:"energy",name:"Năng lượng",ref:"Dầu khí",group:"Hàng hóa",unit:"chỉ số",base:100,volatility:.025,drift:.0002},
+ {key:"defense",name:"Công nghiệp quốc phòng",ref:"Nhóm quốc phòng",group:"Ngành",unit:"chỉ số",base:100,volatility:.021,drift:.0003},
+ {key:"transport",name:"Vận tải & logistics",ref:"Nhóm vận tải",group:"Ngành",unit:"chỉ số",base:100,volatility:.022,drift:.0003},
+ {key:"bank",name:"Ngân hàng",ref:"Nhóm ngân hàng",group:"Ngành",unit:"chỉ số",base:100,volatility:.017,drift:.0004},
+ {key:"food",name:"Lương thực",ref:"Hàng hóa thiết yếu",group:"Hàng hóa",unit:"chỉ số",base:100,volatility:.016,drift:.0002},
+ {key:"gold",name:"Kim loại quý",ref:"Vàng",group:"Tài sản trú ẩn",unit:"chỉ số",base:100,volatility:.019,drift:.0003}
+];
+function normalizeMarket(){
+ const old=Array.isArray(game.market&&game.market.assets)?game.market.assets:[];
+ const aliases={
+  vn:["VN-Index (mô phỏng)","VN-Index tham chiếu","Cổ phiếu Việt Nam"],
+  world:["S&P 500 (mô phỏng)","S&P 500 tham chiếu","Cổ phiếu toàn cầu"],
+  tech:["NASDAQ (mô phỏng)","NASDAQ tham chiếu","Cổ phiếu công nghệ"],
+  crypto:["Bitcoin (mô phỏng)","Bitcoin tham chiếu","Tài sản số"],
+  energy:["Năng lượng"],defense:["Quốc phòng","Công nghiệp quốc phòng"],
+  transport:["Vận tải","Vận tải & logistics"],bank:["Ngân hàng"],food:["Lương thực"],gold:["Kim loại quý"]
+ };
+ const normalized=marketCatalog.map(def=>{
+  const found=old.find(a=>a.key===def.key||a.ref===def.ref||aliases[def.key].includes(a.name));
+  const price=found&&Number(found.price)>0?Number(found.price):def.base;
+  const history=found&&Array.isArray(found.history)&&found.history.length?found.history.slice(-24).map(Number).filter(Number.isFinite):[price];
+  return {...def,price,base:def.base,history:history.length?history:[price],lastChange:Number(found&&found.lastChange)||0,eventImpact:Number(found&&found.eventImpact)||0};
+ });
+ game.market=game.market||{};
+ game.market.risk=clamp(Number(game.market.risk)||18,5,95);
+ game.market.sentiment=clamp(Number(game.market.sentiment)||56,5,95);
+ game.market.cycle=game.market.cycle||"Tăng trưởng";
+ game.market.events=Array.isArray(game.market.events)?game.market.events:[];
+ game.market.assets=normalized;
+}
+function loadSave(){try{const old=JSON.parse(localStorage.getItem("deche-grand-strategy-v2")||"null");if(old&&old.version===2&&old.countries&&old.market){Object.assign(game,old);}}catch(e){}normalizeMarket();}
 function money(n){return fmt(n)+" vàng";}
 function playerProvinceCount(){return Object.values(game.provinces).filter(p=>p.owner===game.playerId).length;}
 function playerArmy(){return Object.values(game.provinces).filter(p=>p.owner===game.playerId).reduce((n,p)=>n+(p.army||0),0)+(player()?player().army*1000:0);}
@@ -249,7 +285,7 @@ function selectProvince(key){
 function selectedProvince(){return province(game.selectedProvinceKey);}
 function resetGame(countryId,year){
  const preservedCountries=game.countries, allFeatures=features;
- const fresh={version:2,year:Number(year)||2024,turn:1,playerId:numericId(countryId),selectedCountryId:numericId(countryId),selectedProvinceKey:null,activeTab:"overview",mapMode:"political",countries:preservedCountries,provinces:{},wars:[],pacts:[],log:[],tax:18,armyMaintenance:70,researchFunding:12,stability:72,treasury:420,manpower:180,food:95,influence:50,research:18,debt:0,tech:{industry:0,logistics:0,infantry:0,artillery:0,aviation:0,naval:0,medicine:0,diplomacy:0},buildings:{administration:0,factory:0,fort:0,port:0,conscription:0,university:0,hospital:0},laws:{conscription:"Cân bằng",tax:"Thuế vừa phải",trade:"Tự do thương mại",press:"Tự do có giới hạn"},market:{risk:18,events:[],assets:game.market.assets.map(a=>({name:a.name,price:a.base,base:a.base,unit:a.unit}))},settings:{showProvinces:true}};
+ const fresh={version:2,year:Number(year)||2024,turn:1,playerId:numericId(countryId),selectedCountryId:numericId(countryId),selectedProvinceKey:null,activeTab:"overview",mapMode:"political",countries:preservedCountries,provinces:{},wars:[],pacts:[],log:[],tax:18,armyMaintenance:70,researchFunding:12,stability:72,treasury:420,manpower:180,food:95,influence:50,research:18,debt:0,tech:{industry:0,logistics:0,infantry:0,artillery:0,aviation:0,naval:0,medicine:0,diplomacy:0},buildings:{administration:0,factory:0,fort:0,port:0,conscription:0,university:0,hospital:0},laws:{conscription:"Cân bằng",tax:"Thuế vừa phải",trade:"Tự do thương mại",press:"Tự do có giới hạn"},market:{risk:18,sentiment:56,cycle:"Tăng trưởng",events:[],assets:marketCatalog.map(a=>({...a,price:a.base,history:[a.base],lastChange:0,eventImpact:0}))},settings:{showProvinces:true}};
  Object.keys(game).forEach(k=>delete game[k]);Object.assign(game,fresh);
  loadedProvinceCountry=null;activeProvinceFeatures=[];moveMode=false;
  addLog("Chiến dịch mới bắt đầu với "+getCountry(game.playerId).nameVi+".");
@@ -310,8 +346,10 @@ function renderPanel(){
   html+='<div class="section"><h3>Điều khoản hòa ước</h3><p>Khi đối thủ ở trạng thái chiến tranh, có thể yêu cầu bồi thường, nhượng tỉnh đã chiếm hoặc chấm dứt chiến sự.</p><div class="button-row"><button data-action="peace" data-target="'+(game.wars[0]?game.wars[0].target:"")+'" '+(!game.wars.length?"disabled":"")+'>Mở đàm phán</button></div></div>';
  }
  if(game.activeTab==="market"){
-  html+='<div class="section"><h3>Chỉ số tài chính · mô phỏng</h3><div class="row"><span>Chỉ số rủi ro địa chính trị</span><b>'+game.market.risk+'/100</b></div><div class="progress"><i style="width:'+game.market.risk+'%;background:'+(game.market.risk>60?"#c76c61":"#c5a45f")+'"></i></div><p>Giá dưới đây là giá mô phỏng nội bộ của chiến dịch, không phải báo giá trực tiếp và không dùng để giao dịch tiền thật.</p>'+game.market.assets.map(a=>'<div class="quote"><div>'+esc(a.name)+'<small>'+esc(a.unit)+'</small></div><div style="text-align:right"><b>'+fmt(a.price)+'</b><small class="'+(a.price>=a.base?"positive":"negative")+'">'+(a.price>=a.base?"+":"")+((a.price/a.base-1)*100).toFixed(2)+'%</small></div></div>').join("")+'</div>';
-  html+='<div class="section"><h3>Sự kiện địa chính trị</h3><div class="button-row"><button class="danger" data-action="event-war">Chiến tranh khu vực</button><button data-action="event-election">Bầu cử bất ổn</button></div><div class="button-row"><button data-action="event-sanction">Trừng phạt</button><button class="good" data-action="event-calm">Hạ nhiệt</button></div><div class="divider"></div><div class="event-log">'+(game.market.events.length?game.market.events.map(x=>"<div>"+esc(x)+"</div>").join(""):"Chưa có biến cố trong chiến dịch.")+'</div><p class="info-note">Tác động giá hiện được mô phỏng theo nhóm ngành và mức độ sự kiện. Tích hợp dữ liệu thị trường thật và phân loại tin tức tự động chưa được bật.</p></div>';
+  const m=game.market;
+  html+='<div class="section"><h3>Thị trường mô phỏng của thế giới</h3><div class="section-grid"><div class="metric"><span>Tâm lý thị trường</span><b>'+m.sentiment+'/100</b></div><div class="metric"><span>Rủi ro địa chính trị</span><b>'+m.risk+'/100</b></div></div><div class="row"><span>Chu kỳ hiện tại</span><span class="pill '+(m.sentiment>=60?"good":m.sentiment<38?"bad":"")+'">'+esc(m.cycle)+'</span></div><div class="row"><small class="muted">Bi quan</small><small class="muted">Lạc quan</small></div><div class="progress"><i style="width:'+m.sentiment+'%;background:'+(m.sentiment<38?"#bb6a60":m.sentiment>62?"#65b58b":"#c5a45f")+'"></i></div><p>Đây là nền kinh tế tài chính riêng của trò chơi. Các tên VN-Index, S&P 500, NASDAQ và Bitcoin chỉ là nguồn cảm hứng để người chơi nhận diện nhóm tài sản; giá, nhịp biến động và sự kiện hoàn toàn do luật game tạo ra, không lấy báo giá hiện tại.</p></div>';
+  html+='<div class="section"><h3>Chỉ số và nhóm tài sản</h3>'+m.assets.map(a=>{const hist=a.history||[a.base],min=Math.min(...hist),max=Math.max(...hist),span=Math.max(.0001,max-min),pts=hist.map((v,i)=>(i/(Math.max(1,hist.length-1))*100)+","+(25-(v-min)/span*20)).join(" ");const pct=Number(a.lastChange)||0;return '<div class="quote"><div><b>'+esc(a.name)+'</b><small>'+esc(a.group)+' · Tham chiếu: '+esc(a.ref)+'</small><svg viewBox="0 0 100 28" width="112" height="27" aria-label="Đồ thị lịch sử mô phỏng"><polyline points="'+pts+'" fill="none" stroke="'+(pct>=0?"#7dcea0":"#ed8d83")+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div style="text-align:right"><b>'+fmt(a.price)+'</b><small class="'+(pct>=0?"positive":"negative")+'">'+(pct>=0?"+":"")+pct.toFixed(2)+'% lượt gần nhất</small><small class="muted">Mốc game: '+fmt(a.base)+' '+esc(a.unit)+'</small></div></div>';}).join("")+'</div>';
+  html+='<div class="section"><h3>Sự kiện tác động thị trường</h3><p>Sự kiện làm thay đổi tâm lý, rủi ro và triển vọng từng ngành. Tác động kéo dài vài lượt rồi giảm dần.</p><div class="button-row"><button class="danger" data-action="event-war">Chiến tranh khu vực</button><button data-action="event-election">Bầu cử bất ổn</button></div><div class="button-row"><button data-action="event-sanction">Cấm vận / trừng phạt</button><button class="good" data-action="event-calm">Hạ nhiệt / hòa bình</button></div><div class="button-row"><button data-action="event-boom">Bùng nổ kinh tế</button><button data-action="event-crisis">Khủng hoảng tài chính</button></div><div class="divider"></div><div class="event-log">'+(m.events.length?m.events.map(x=>"<div>"+esc(x)+"</div>").join(""):"Chưa có biến cố trong chiến dịch.")+'</div><p class="info-note">Mỗi lần kết thúc lượt, các tài sản biến động theo tâm lý, chu kỳ kinh tế, mức ổn định quốc gia, chiến tranh và cú sốc ngẫu nhiên. Không kết nối sàn giao dịch và không cần dữ liệu thời gian thực.</p></div>';
  }
  $("panel-content").innerHTML=html;
 }
@@ -325,7 +363,7 @@ function endTurn(){
  const stabilityShift=game.tax>30?-2:game.tax<12?1:0;game.stability=clamp(game.stability+stabilityShift+(game.buildings.hospital?1:0),0,100);
  const c=player();c.treasury=game.treasury;c.stability=game.stability;c.manpower=game.manpower;c.army=Math.max(0,c.army);
  game.wars.forEach(w=>{w.progress=clamp(w.progress+Math.round(Math.random()*5+1),0,100);if(w.progress>70&&Math.random()<.12){w.progress=100;addLog("Lợi thế chiến trường nghiêng về "+getCountry(w.target)?.nameVi+".");}});
- game.market.assets.forEach(a=>{const daily=(Math.random()-.48)*(game.market.risk/950+.002);a.price=Math.max(a.base*.35,a.price*(1+daily));});
+ tickMarket();
  game.turn++;game.year+=1;
  addLog("Kết thúc lượt. Thu "+income+", chi "+expenses+"; nhân lực và nghiên cứu được bổ sung.");
  if(game.stability<25)addLog("Cảnh báo: bất ổn xã hội cao, nguy cơ khủng hoảng chính trị.");
@@ -374,6 +412,8 @@ function action(actionName,button){
  else if(actionName==="event-election"){triggerMarketEvent("election","Bầu cử gây bất định chính sách");}
  else if(actionName==="event-sanction"){triggerMarketEvent("sanction","Trừng phạt thương mại và gián đoạn chuỗi cung ứng");}
  else if(actionName==="event-calm"){triggerMarketEvent("calm","Căng thẳng địa chính trị hạ nhiệt");}
+ else if(actionName==="event-boom"){triggerMarketEvent("boom","Kinh tế bước vào chu kỳ bùng nổ");}
+ else if(actionName==="event-crisis"){triggerMarketEvent("crisis","Khủng hoảng tài chính toàn cầu trong game");}
  else return;
  saveGame(false);updateHeader();renderPanel();refreshMapColors();
 }
@@ -386,12 +426,53 @@ function moveArmyTo(key){
  const units=Math.floor(source.army*.6);if(units<1)return notify("Không có quân khả dụng.");
  source.army-=units;destination.army+=units;moveMode=false;game.selectedProvinceKey=key;addLog("Điều "+fmt(units)+" quân từ "+source.name+" tới "+destination.name+".");saveGame(false);renderPanel();renderProvinceLayer();notify("Đã ra lệnh di chuyển quân.");
 }
+function tickMarket(){
+ const m=game.market,c=player(),warCount=game.wars.length;
+ const stability=(game.stability-55)/100,industry=(c.industry-50)/100;
+ m.risk=clamp(m.risk+warCount*1.15+(50-game.stability)*.035-(m.risk-20)*.055+(Math.random()-.5)*1.6,5,95);
+ m.sentiment=clamp(m.sentiment+stability*.8+industry*.22-warCount*1.7+(Math.random()-.48)*2.2,5,95);
+ m.cycle=m.sentiment>=68?"Hưng phấn":m.sentiment>=56?"Tăng trưởng":m.sentiment>=42?"Giằng co":"Suy thoái";
+ const mood=(m.sentiment-50)/50,macro=stability*.0025+industry*.0012-warCount*.002;
+ const sector={
+  vn:macro+mood*.0014-warCount*.001,
+  world:macro*.62+mood*.0012-warCount*.0007,
+  tech:macro*.75+mood*.002-warCount*.0012,
+  crypto:mood*.0027+(Math.random()-.5)*.003,
+  energy:warCount*.005+(m.risk-25)*.00012,
+  defense:warCount*.006+(m.risk-25)*.00008,
+  transport:-warCount*.005+mood*.0005,
+  bank:stability*.003+macro*.4-m.risk*.00007,
+  food:warCount*.002+(Math.random()-.5)*.0015,
+  gold:m.risk*.00012+(50-m.sentiment)*.00009
+ };
+ m.assets.forEach(a=>{
+  const drift=(a.drift||0)+(sector[a.key]||0)+(a.eventImpact||0);
+  const shock=(Math.random()-.5)*2*(a.volatility||.02);
+  const move=clamp(drift+shock,-.16,.16);
+  a.price=Math.max(a.base*.2,a.price*(1+move));
+  a.lastChange=move*100;
+  a.eventImpact=(a.eventImpact||0)*.58;
+  a.history=(a.history||[]).concat(a.price).slice(-24);
+ });
+}
 function triggerMarketEvent(type,label){
- const changes={war:{"Năng lượng":.14,"Quốc phòng":.19,"Vận tải":-.16,"VN-Index (mô phỏng)":-.045,"S&P 500 (mô phỏng)":-.05,"NASDAQ (mô phỏng)":-.065,"Bitcoin (mô phỏng)":-.035,"Ngân hàng":-.035},election:{"VN-Index (mô phỏng)":-.028,"S&P 500 (mô phỏng)":-.02,"NASDAQ (mô phỏng)":-.018,"Ngân hàng":-.04,"Quốc phòng":.025},sanction:{"Năng lượng":.08,"Vận tải":-.14,"NASDAQ (mô phỏng)":-.045,"VN-Index (mô phỏng)":-.025,"Ngân hàng":-.03},calm:{"Năng lượng":-.07,"Quốc phòng":-.11,"Vận tải":.12,"VN-Index (mô phỏng)":.04,"S&P 500 (mô phỏng)":.045,"NASDAQ (mô phỏng)":.05,"Bitcoin (mô phỏng)":.025,"Ngân hàng":.035}};
- const map=changes[type]||{};game.market.risk=clamp(game.market.risk+(type==="calm"?-22:type==="war"?30:type==="sanction"?23:14),5,100);
- game.market.assets.forEach(a=>{const v=map[a.name.replace(" (mô phỏng)","")]||map[a.name]||0;a.price=Math.max(a.base*.25,a.price*(1+v));});
- game.market.events.unshift("Năm "+game.year+" · "+label);game.market.events=game.market.events.slice(0,12);
- addLog("Sự kiện địa chính trị: "+label+".");notify("Đã cập nhật thị trường mô phỏng theo biến cố.");
+ const effects={
+  war:{risk:25,sentiment:-13,impact:{vn:-.035,world:-.03,tech:-.045,crypto:-.035,energy:.095,defense:.12,transport:-.10,bank:-.035,food:.025,gold:.075}},
+  election:{risk:12,sentiment:-6,impact:{vn:-.018,world:-.012,tech:-.014,crypto:-.012,bank:-.025,gold:.012}},
+  sanction:{risk:19,sentiment:-8,impact:{vn:-.025,world:-.02,tech:-.035,crypto:-.018,energy:.07,transport:-.095,bank:-.025,food:.04,gold:.035}},
+  calm:{risk:-22,sentiment:12,impact:{vn:.025,world:.03,tech:.035,crypto:.025,energy:-.035,defense:-.045,transport:.07,bank:.025,food:-.012,gold:-.045}},
+  boom:{risk:-9,sentiment:17,impact:{vn:.045,world:.05,tech:.065,crypto:.055,energy:.025,defense:.012,transport:.045,bank:.04,food:.015,gold:-.018}},
+  crisis:{risk:28,sentiment:-22,impact:{vn:-.075,world:-.085,tech:-.10,crypto:-.09,energy:-.035,defense:.025,transport:-.07,bank:-.11,food:.035,gold:.09}}
+ };
+ const e=effects[type];if(!e)return;
+ game.market.risk=clamp(game.market.risk+e.risk,5,95);
+ game.market.sentiment=clamp(game.market.sentiment+e.sentiment,5,95);
+ game.market.assets.forEach(a=>{a.eventImpact=clamp((a.eventImpact||0)+(e.impact[a.key]||0),-.18,.18);});
+ game.market.events.unshift("Năm "+game.year+" · "+label);
+ game.market.events=game.market.events.slice(0,14);
+ game.market.cycle=game.market.sentiment>=68?"Hưng phấn":game.market.sentiment>=56?"Tăng trưởng":game.market.sentiment>=42?"Giằng co":"Suy thoái";
+ addLog("Sự kiện địa chính trị / kinh tế: "+label+".");
+ notify("Thị trường mô phỏng đã phản ứng với sự kiện.");
 }
 function setTab(tab){game.activeTab=tab;renderPanel();}
 document.querySelectorAll(".tab").forEach(el=>el.addEventListener("click",()=>setTab(el.dataset.tab)));
