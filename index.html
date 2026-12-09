@@ -132,7 +132,7 @@ function saveGame(show){try{localStorage.setItem("deche-grand-strategy-v2",JSON.
 function loadSave(){try{const old=JSON.parse(localStorage.getItem("deche-grand-strategy-v2")||"null");if(old&&old.version===2&&old.countries&&old.market){Object.assign(game,old);}}catch(e){}}
 function money(n){return fmt(n)+" vàng";}
 function playerProvinceCount(){return Object.values(game.provinces).filter(p=>p.owner===game.playerId).length;}
-function playerArmy(){return Object.values(game.provinces).filter(p=>p.owner===game.playerId).reduce((n,p)=>n+(p.army||0),0)+(player()?player().army:0);}
+function playerArmy(){return Object.values(game.provinces).filter(p=>p.owner===game.playerId).reduce((n,p)=>n+(p.army||0),0)+(player()?player().army*1000:0);}
 function updateHeader(){
  $("ui-treasury").textContent=fmt(game.treasury);
  $("ui-manpower").textContent=fmt(game.manpower);
@@ -191,9 +191,9 @@ async function loadProvinces(id){
  $("map-status").textContent="Đang tải dữ liệu tỉnh cấp 1…";
  const meta=await fetchAdminMetadata(id);
  if(id!==game.selectedCountryId)return;
- if(!meta){$("map-status").textContent="Nguồn ranh giới tỉnh chưa cung cấp lớp cấp 1 cho quốc gia này. Bản đồ quốc gia vẫn hoạt động.";return;}
+ if(!meta){loadedProvinceCountry=null;$("map-status").textContent="Nguồn ranh giới tỉnh chưa cung cấp lớp cấp 1 cho quốc gia này. Bản đồ quốc gia vẫn hoạt động.";return;}
  const url=meta.simplifiedGeometryGeoJSON||meta.gjDownloadURL;
- if(!url){$("map-status").textContent="Không có tệp hình học tỉnh cho quốc gia này.";return;}
+ if(!url){loadedProvinceCountry=null;$("map-status").textContent="Không có tệp hình học tỉnh cho quốc gia này.";return;}
  try{
   const data=await d3.json(url);
   if(id!==game.selectedCountryId)return;
@@ -205,12 +205,13 @@ async function loadProvinces(id){
     const r=seedRand(id+String(i)+String(rawId));
     game.provinces[key]={key:key,id:String(rawId),countryId:id,name:props.shapeName||props.NAME_1||props.name||("Vùng "+(i+1)),owner:id,population:Math.round(150000+r()*2800000),industry:Math.round(8+r()*70),defense:Math.round(10+r()*40),fort:0,army:Math.round(1000+r()*8000),resources:["Lương thực","Sắt","Than","Dầu khí","Dệt may"][Math.floor(r()*5)],buildings:{factory:0,fort:0,port:0,university:0,conscription:0,hospital:0}};
    }
+   const center=projection?projection(d3.geoCentroid(f)):[0,0];game.provinces[key].cx=center[0];game.provinces[key].cy=center[1];
    f.__gameKey=key;
   });
   renderProvinceLayer();
   addLog("Đã tải "+activeProvinceFeatures.length+" tỉnh/khu vực tại "+selectedCountry().nameVi+".");
   saveGame(false);
- }catch(error){$("map-status").textContent="Không tải được dữ liệu tỉnh. Có thể nguồn bản đồ đang tạm gián đoạn.";console.warn("Province map load failed",error);}
+ }catch(error){loadedProvinceCountry=null;$("map-status").textContent="Không tải được dữ liệu tỉnh. Có thể nguồn bản đồ đang tạm gián đoạn.";console.warn("Province map load failed",error);}
 }
 function renderProvinceLayer(){
  if(!mapReady||!activeProvinceFeatures.length)return;
@@ -334,8 +335,8 @@ function action(actionName,button){
  if(actionName==="take-loan"){game.treasury+=100;game.debt+=100;addLog("Chính phủ vay 100 vàng.");notify("Đã nhận khoản vay.");}
  else if(actionName==="repay-loan"){if(game.treasury<50||game.debt<1)return notify("Không đủ ngân khố hoặc không có nợ.");const amount=Math.min(50,game.debt);game.treasury-=amount;game.debt-=amount;addLog("Đã trả "+amount+" vàng nợ công.");}
  else if(actionName==="invest-economy"){if(game.treasury<75)return notify("Cần 75 vàng.");game.treasury-=75;c.industry=clamp(c.industry+6,0,100);game.research+=3;addLog("Đầu tư công nghiệp và nghiên cứu.");}
- else if(actionName==="recruit-army"){if(game.treasury<55||game.manpower<5)return notify("Không đủ ngân khố hoặc nhân lực.");game.treasury-=55;game.manpower-=5;c.army+=5000;addLog("Tuyển thêm 5.000 quân vào lực lượng dự bị.");}
- else if(actionName==="train-general"){if(game.treasury<45||game.influence<10)return notify("Cần 45 vàng và 10 ảnh hưởng.");game.treasury-=45;game.influence-=10;c.army+=500;addLog("Bổ nhiệm tướng lĩnh và lập bộ chỉ huy mới.");}
+ else if(actionName==="recruit-army"){if(game.treasury<55||game.manpower<5)return notify("Không đủ ngân khố hoặc nhân lực.");game.treasury-=55;game.manpower-=5;c.army+=5;addLog("Tuyển thêm 5.000 quân vào lực lượng dự bị.");}
+ else if(actionName==="train-general"){if(game.treasury<45||game.influence<10)return notify("Cần 45 vàng và 10 ảnh hưởng.");game.treasury-=45;game.influence-=10;c.army+=1;addLog("Bổ nhiệm tướng lĩnh và lập bộ chỉ huy mới.");}
  else if(actionName==="recruit-province"){if(!p||p.owner!==game.playerId)return;if(game.treasury<35||game.manpower<2)return notify("Cần 35 vàng và 2 nhân lực.");game.treasury-=35;game.manpower-=2;p.army+=2500;addLog("Bổ sung quân tại "+p.name+".");}
  else if(actionName==="move-mode"){if(!p||p.owner!==game.playerId)return;moveMode=true;notify("Chế độ di chuyển: chọn tỉnh khác trên cùng lớp bản đồ để điều quân.");}
  else if(actionName==="research"){const key=button.dataset.tech;if(game.research<12)return notify("Không đủ điểm nghiên cứu.");game.research-=12;game.tech[key]=(game.tech[key]||0)+1;addLog("Nâng cấp công nghệ "+key+" lên cấp "+game.tech[key]+".");}
