@@ -27,6 +27,7 @@
     <span class="stat">📅 Năm<b id="ui-year">—</b></span>
   </div>
   <div class="top-actions">
+    <button class="ghost" data-action="open-gift">🎁 Giftcode</button>
     <button class="ghost" data-action="save">Lưu</button>
     <button class="primary" data-action="end-turn">Kết thúc lượt ▶</button>
   </div>
@@ -76,6 +77,21 @@
     <div class="field"><label>Quốc gia người chơi</label><strong id="new-game-country">Việt Nam</strong></div>
     <p class="info-note">Kịch bản hiện dùng bộ quy tắc và mốc năm để khởi tạo chiến dịch; dữ liệu lịch sử chi tiết, biên giới theo từng năm và sự kiện lịch sử đang tiếp tục được mở rộng.</p>
     <div class="modal-actions"><button data-action="close-new-game">Hủy</button><button class="primary" data-action="start-new-game">Bắt đầu chiến dịch</button></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="gift-modal">
+  <div class="modal">
+    <h2>🎁 Giftcode bí mật</h2>
+    <p>Nhập mã quà tặng để nhận tài nguyên cho chiến dịch hiện tại.</p>
+    <div class="field">
+      <label for="gift-code-input">Mã giftcode</label>
+      <input id="gift-code-input" type="text" maxlength="40" placeholder="Nhập mã giftcode..." autocomplete="off" autocapitalize="characters" spellcheck="false">
+    </div>
+    <p class="info-note">Mỗi mã chỉ đổi một lần trên trình duyệt này. Quà được cộng vào ngân khố, nhân lực, lương thực, nghiên cứu và ảnh hưởng.</p>
+    <div class="modal-actions">
+      <button data-action="close-gift">Đóng</button>
+      <button class="primary" data-action="redeem-gift">Đổi quà</button>
+    </div>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
@@ -387,9 +403,47 @@ function endTurn(){
  if(game.stability<25)addLog("Cảnh báo: bất ổn xã hội cao, nguy cơ khủng hoảng chính trị.");
  saveGame(false);updateHeader();renderPanel();refreshMapColors();notify("Đã chuyển sang lượt "+game.turn+".");
 }
+
+const SECRET_GIFT_CODE="ORANGE-1M-ALL";
+const GIFT_REDEMPTION_KEY="deche-giftcode-or-1m-used-v1";
+function redeemGiftCode(){
+ const input=$("gift-code-input");
+ const code=String(input.value||"").trim().toUpperCase();
+ if(code!==SECRET_GIFT_CODE){notify("Giftcode không hợp lệ.");input.focus();return;}
+ try{
+  if(localStorage.getItem(GIFT_REDEMPTION_KEY)==="1"){
+   notify("Giftcode này đã được sử dụng trên trình duyệt này.");
+   $("gift-modal").classList.remove("open");
+   return;
+  }
+  localStorage.setItem(GIFT_REDEMPTION_KEY,"1");
+ }catch(error){
+  notify("Không thể ghi trạng thái đổi quà vào bộ nhớ trình duyệt.");
+  return;
+ }
+ const reward=1000000;
+ game.treasury+=reward;
+ game.manpower+=reward;
+ game.food+=reward;
+ game.research+=reward;
+ game.influence+=reward;
+ const c=player();
+ if(c){c.treasury=game.treasury;c.manpower=game.manpower;}
+ addLog("Đổi giftcode thành công: +1.000.000 vàng, nhân lực, lương thực, nghiên cứu và ảnh hưởng.");
+ saveGame(false);
+ updateHeader();
+ renderPanel();
+ input.value="";
+ $("gift-modal").classList.remove("open");
+ notify("Giftcode thành công! Đã nhận 1.000.000 mỗi loại tài nguyên.");
+}
+
 function action(actionName,button){
  const p=selectedProvince(),c=player(),target=selectedCountry(),targetId=game.selectedCountryId;
  if(actionName==="save"){saveGame(true);return;}
+ if(actionName==="open-gift"){$("gift-modal").classList.add("open");$("gift-code-input").focus();return;}
+ if(actionName==="close-gift"){$("gift-modal").classList.remove("open");return;}
+ if(actionName==="redeem-gift"){redeemGiftCode();return;}
  if(actionName==="end-turn"){endTurn();return;}
  if(actionName==="new-game"){$("new-game-modal").classList.add("open");return;}
  if(actionName==="close-new-game"){$("new-game-modal").classList.remove("open");return;}
