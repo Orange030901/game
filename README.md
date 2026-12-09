@@ -12,7 +12,7 @@ Game chiến lược theo lượt, chạy trên GitHub Pages. Đây là dự án
 ## Bản đồ
 
 - Bản đồ chính trị thế giới dạng vector SVG, lấy hình học quốc gia từ Natural Earth qua gói world-atlas.
-- Có thể chọn quốc gia, phóng to/thu nhỏ, kéo bản đồ và chuyển chế độ chính trị / kinh tế / dân số / quân đội / ổn định.
+- Có thể chọn quốc gia, phóng to/thu nhỏ, kéo bản đồ và chuyển chế độ chính trị / kinh tế / dân số / quân đội / ổn định. Chế độ mặc định là bản đồ chính trị, với bảng màu lãnh thổ riêng và nhãn quốc gia tự thưa/dày theo mức zoom.
 - Khi chọn quốc gia, game tải ranh giới hành chính cấp 1 từ geoBoundaries theo yêu cầu, thay vì tải toàn bộ dữ liệu tỉnh thế giới cùng lúc.
 - Năm dữ liệu ranh giới được lấy từ metadata của nguồn và hiển thị trên màn hình. Năm dữ liệu, cách chia đơn vị hành chính và giấy phép thay đổi theo từng nước.
 - Ví dụ: lớp geoBoundaries VNM/ADM1 hiện được trả về với dữ liệu gốc năm 2008 và 64 đơn vị; nó không đại diện cho cơ cấu 34 tỉnh/thành có hiệu lực từ 01/07/2025. Bản đồ quốc gia vẫn hiển thị, nhưng lớp tỉnh này cần được thay bằng dữ liệu 2025 đã kiểm tra giấy phép trước khi dùng như địa giới hiện hành.
@@ -30,6 +30,7 @@ Game chiến lược theo lượt, chạy trên GitHub Pages. Đây là dự án
 - **Chiến tranh & hòa ước:** tiến độ chiến tranh, tấn công tỉnh và đàm phán.
 - **Thị trường mô phỏng:** 10 nhóm tài sản lấy cảm hứng từ VN-Index, S&P 500, NASDAQ, Bitcoin, năng lượng, quốc phòng, vận tải, ngân hàng, lương thực và kim loại quý. Có tâm lý thị trường, rủi ro địa chính trị, chu kỳ kinh tế, biến động từng lượt và đồ thị lịch sử nội bộ. Chiến tranh, bầu cử, cấm vận, hòa bình, bùng nổ và khủng hoảng tạo tác động khác nhau; cú sốc giảm dần qua các lượt.
 - **Lưu game:** tự lưu trong localStorage của trình duyệt.
+- **Điện thoại:** bố cục một cột, bản đồ co theo chiều cao màn hình, thanh tab cuộn ngang, nút điều khiển lớn hơn để chạm và hỗ trợ thao tác kéo/phóng to bằng cảm ứng. Bảng thông tin nằm dưới bản đồ để tránh che khuất vùng chơi.
 
 ## Giới hạn cần biết
 
