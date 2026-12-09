@@ -228,11 +228,18 @@ function renderProvinceLayer(){
  .on("click",(event,d)=>{event.stopPropagation();if(moveMode){moveArmyTo(d.__gameKey);return;}selectProvince(d.__gameKey);})
  .on("mousemove",(event,d)=>{const p=province(d.__gameKey);if(p)$("map-country-sub").textContent=p.name+" · "+(getCountry(p.owner)?.nameVi||"Đã đổi chủ");});
 }
+function zoomToCountry(id){
+ const feature=features.find(f=>numericId(f.id)===numericId(id));if(!feature||!zoomBehavior||!pathGen)return;
+ const bounds=pathGen.bounds(feature),dx=Math.max(1,bounds[1][0]-bounds[0][0]),dy=Math.max(1,bounds[1][1]-bounds[0][1]);
+ const scale=clamp(.84/Math.max(dx/1600,dy/850),1,12);
+ const tx=800-scale*(bounds[0][0]+bounds[1][0])/2,ty=425-scale*(bounds[0][1]+bounds[1][1])/2;
+ d3.select("#world-map").transition().duration(520).call(zoomBehavior.transform,d3.zoomIdentity.translate(tx,ty).scale(scale));
+}
 function selectCountry(id){
  id=numericId(id);if(!getCountry(id))return;
  game.selectedCountryId=id;game.selectedProvinceKey=null;
  $("new-game-country").textContent=getCountry(id).nameVi;
- refreshMapColors();updateHeader();renderPanel();loadProvinces(id);saveGame(false);
+ refreshMapColors();updateHeader();renderPanel();zoomToCountry(id);loadProvinces(id);saveGame(false);
 }
 function selectProvince(key){
  const p=province(key);if(!p)return;
