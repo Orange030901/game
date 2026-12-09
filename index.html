@@ -389,7 +389,7 @@ function triggerMarketEvent(type,label){
 function setTab(tab){game.activeTab=tab;renderPanel();}
 document.querySelectorAll(".tab").forEach(el=>el.addEventListener("click",()=>setTab(el.dataset.tab)));
 document.addEventListener("click",event=>{const btn=event.target.closest("[data-action]");if(btn)action(btn.dataset.action,btn);});
-document.addEventListener("input",event=>{const el=event.target;if(!el.dataset.slider)return;game[el.dataset.slider]=Number(el.value);if(el.dataset.slider==="tax")game.tax=Number(el.value);if(el.dataset.slider==="armyMaintenance")game.armyMaintenance=Number(el.value);if(el.dataset.slider==="researchFunding")game.researchFunding=Number(el.value);renderPanel();});
+document.addEventListener("change",event=>{const el=event.target;if(!el.dataset.slider)return;game[el.dataset.slider]=Number(el.value);if(el.dataset.slider==="tax")game.tax=Number(el.value);if(el.dataset.slider==="armyMaintenance")game.armyMaintenance=Number(el.value);if(el.dataset.slider==="researchFunding")game.researchFunding=Number(el.value);renderPanel();});
 $("map-mode").addEventListener("change",e=>{game.mapMode=e.target.value;refreshMapColors();});
 async function init(){
  loadSave();
